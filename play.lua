@@ -990,7 +990,7 @@ local header = {
 		4:9keys
 	--]]
 	type = 		nil, -- set in ".luaskin"
-	name = 		"Rm-skin ver 0.2.7.c",
+	name = 		"Rm-skin ver 0.2.8",
 	w = 		1920,
 	h = 		1080,
 	loadend = 	3000,
@@ -1189,6 +1189,27 @@ function extension.addBestRecord(skin, info_x)
 			return n and string.format("%d", n) or ""
 		end, {255, 255, 255}, function(n) return n ~= nil end)
 	end
+end
+
+-- PGREAT windows (ms) of the judge rules that beatoraja 0.9.0+ can use instead of its own.
+-- [option of the judge rank] = window, default = the other ranks
+-- raindrop and Bemuse are not here: beatoraja falls back to its own rule when they are selected.
+extension.RULE_THRESHOLDS = {
+	["Lunatic Rave 2"] = 	{[180] = 8, [181] = 15, [182] = 18, [183] = 21, default = 18},
+	["Pulsus"] = 			{[180] = 8, [181] = 15, [182] = 18, [183] = 21, default = 18},
+	-- The timing given to the skin is already scaled by the judge rank
+	["Angolmois (1 ms)"] = 	{default = 14}
+}
+
+-- Default Fast/Slow threshold of the judge rule in use, or base for the rule of beatoraja
+function extension.getRuleThreshold(base)
+	if not skin_config.number then return base end
+	local windows = extension.RULE_THRESHOLDS[main_state.text(1011) or ""]
+	if not windows then return base end
+	for rank = 180, 183 do
+		if windows[rank] and main_state.option(rank) then return windows[rank] end
+	end
+	return windows.default
 end
 
 -- Shows the name of the judge rule in use (beatoraja, Lunatic Rave 2, ...)
@@ -1809,6 +1830,7 @@ local function main()
 	else
 		FS_THRESHOLD = 20
 	end
+	FS_THRESHOLD = extension.getRuleThreshold(FS_THRESHOLD)
 
 	if not isFastSlowThresholdDef() then
 		local threshold_delta = skin_config.number and skin_config.number[extension.FAST_SLOW_THRESHOLD]

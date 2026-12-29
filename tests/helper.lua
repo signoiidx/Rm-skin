@@ -32,6 +32,12 @@ function M.find(list, name)
 	end
 end
 
+function M.find_id(list, id)
+	for _, v in ipairs(list) do
+		if v.id == id then return v end
+	end
+end
+
 -- selected : {[option name] = item name}, the first item is used for the others
 -- file_path : {[file item name] = file name}, only the items already saved by the user
 -- files : {[path with "*"] = path}, the files chosen by beatoraja

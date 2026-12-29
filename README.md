@@ -1,4 +1,6 @@
 # Rm-skin
+> This is a fork of [gibgib1212/Rm-skin](https://github.com/gibgib1212/Rm-skin) (ver 0.2.7.c), modified by [signoiidx](https://github.com/signoiidx) since December 2026 to support beatoraja 0.8.9 / 0.9.0. Please report problems of this version to [signoiidx/Rm-skin](https://github.com/signoiidx/Rm-skin), not to the original author. See `readme.txt` for the changes.
+
 ##### This is simple dark skin for beatoraja inspired by Retsukiya's "R-skin".
 
 ## Features
@@ -7,6 +9,7 @@
 - **The size and color scheme of the bombs** can be freely changed.
 - **The Fast/Slow threshold** (the interval in milliseconds during which Fast/Slow is hidden) can be freely changed.
   - Set "Fast/Slow Threshold" to "Custom". On beatoraja 0.9.0 or later, change the value in the skin setting screen. On older versions, edit `customize/CUSTOMIZE.lua`.
+  - The default follows the PGREAT window of the judge rule in use: beatoraja, Lunatic Rave 2, Pulsus or Angolmois (rules other than beatoraja need beatoraja 0.9.0 or later).
 - **Fast/Slow of keys and scratch** can be shown separately on 5key / 7key (beatoraja 0.9.0 or later). Set "Fast/Slow Key & Scratch" to "Split". Move the scratch side with "F/S Scratch Position", and change its image ("S-FAST" / "S-SLOW") with "Fast/Slow: Scratch Character".
 - **Lane pattern of RANDOM** can be shown under "OPTION" (beatoraja 0.9.0 or later). Set "Random Pattern" to "On". The numbers are the original keys, in the order of the lanes, and their colors follow the selected note images ("#rrggbb" at the end of the file name). Nothing is shown for options without a fixed pattern, such as S-RANDOM. Move it with "Random Pattern Position".
 - **Best record** (lamp, min BP, max combo, play count, clear count) can be shown above "HI-SPEED" (beatoraja 0.9.0 or later). Set "Best Record" to "On". The current play is not included. Nothing is shown on builds of 0.9.0 made before December 22, 2026, which do not have the required functions. Move it with "Best Record Position".
