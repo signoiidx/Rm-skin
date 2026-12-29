@@ -49,6 +49,19 @@ for _, key in ipairs({5, 7}) do
 				end
 			end
 
+			-- Same height as the keys, one row above only if they could overlap
+			for _, target2 in ipairs(t.find(t.header(key).property, "Target2 (Left)").item) do
+				for _, side in ipairs({"Left", "Right"}) do
+					selected["Target2 (Left)"], selected["Scratch Side"] = target2.name, side
+					local y = {}
+					for _, dst in ipairs(t.skin(key, selected, {[t.THRESHOLD] = -3}).destination) do
+						if ids[dst.id] then y[dst.timer] = dst.dst[1].y end
+					end
+					local raised = layout.name:find("Right", 1, true) ~= nil or target2.name ~= "Off"
+					t.check(label .. " height, Target2 " .. target2.name .. ", scratch " .. side, y[243] - y[240], raised and 45 or 0)
+				end
+			end
+
 			local is_ms = layout.name:find("MS", 1, true) ~= nil
 			for _, k in ipairs({0, 40, -40, 5}) do			-- 0 and 5 : PGREAT
 				for _, s in ipairs({0, 40, -40, 5}) do

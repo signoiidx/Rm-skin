@@ -3207,7 +3207,7 @@ local function main()
 		end
 
 		if extension.isFastSlowSplit() then
-			-- Shown on the scratch lane, one row above the other displays
+			-- Shown on the scratch lane
 			local sc = extension.getFastSlowIds(true)
 			local note = is7key() and 8 or 6
 			local is_ms = isFastSlowMSCenter() or isFastSlowMSRnL()
@@ -3216,10 +3216,18 @@ local function main()
 			local x = math.floor(GEOMETRY.PLAY_POS + notesInfo.notes_x[note] + (notesInfo.notes_w[note] - w) / 2)
 			x = math.max(lane_left, math.min(x, lane_left + GEOMETRY.LANE_W - w))
 
+			-- Same height as the keys, or one row above if something is shown next to the scratch lane
+			local y = GEOMETRY.TRACER_Y
+			local center_x = lane_left + GEOMETRY.LANE_CENTER
+			local overlaps_center = x < center_x + 85 and center_x - 85 < x + w
+			if isFastSlowRnL() or isFastSlowMSRnL() or isTarget2On() or overlaps_center then
+				y = y + 45
+			end
+
 			local function add(id, dst_w, draw)
 				table.insert(skin.destination, {
 					id = id, offsets = {3, JUDGELINE_POS, extension.FAST_SLOW_SCRATCH_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = sc.timer, draw = draw, dst = {
-						{time = 0, x = x, y = GEOMETRY.TRACER_Y + 45, w = dst_w, h = 35, a = 255, acc = 2},
+						{time = 0, x = x, y = y, w = dst_w, h = 35, a = 255, acc = 2},
 						{time = 500}
 					}
 				})
