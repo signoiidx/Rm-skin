@@ -2016,10 +2016,13 @@ local function main()
 	}
 	key_type = nil
 
+	-- VL Gothic comes with beatoraja. It has the characters that Rounded M+ does not have, such as Roman numerals and music notes.
+	-- beatoraja 0.9.0 or later also uses the fonts in its "font" folder by itself. Older than 0.8.9 ignores this.
+	extension.FALLBACK_FONT = {{path = "../../font/VL-Gothic-Regular.ttf"}}
 	skin.font = {
-		{id = 0, path = "font/rounded-x-mplus-1mn-regular.ttf"},
-		{id = 1, path = "font/rounded-x-mplus-1mn-medium.ttf"},
-		{id = 2, path = "font/rounded-x-mplus-1mn-bold.ttf"}
+		{id = 0, path = "font/rounded-x-mplus-1mn-regular.ttf", fallback = extension.FALLBACK_FONT},
+		{id = 1, path = "font/rounded-x-mplus-1mn-medium.ttf", fallback = extension.FALLBACK_FONT},
+		{id = 2, path = "font/rounded-x-mplus-1mn-bold.ttf", fallback = extension.FALLBACK_FONT}
 	}
 	skin.image = {
 		-- # common image

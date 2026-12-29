@@ -14,6 +14,8 @@
 - **Judge rule** in use (beatoraja, Lunatic Rave 2, ...) can be shown (beatoraja 0.9.0 or later). Set "Judge Rule" to "On". Move it with "Judge Rule Position".
 - **Warning of missing sound / BGA files** can be shown (beatoraja 0.9.0 or later). Set "Missing Files Warning" to "On". It appears only when files are missing. Move it with "Missing Files Warning Position".
 - **Practice setting screen** has its own design with the judges of the last play and a graph (beatoraja 0.8.9 or later). The values can also be clicked: the left half is previous, the right half is next. Set "Practice Screen" to "Default" to use the screen of beatoraja. Move it with "Practice Screen Position".
+- **Characters that the fonts of the skin do not have** (Ⅱ, ♪, ∞ and so on) are shown with VL Gothic, which comes with beatoraja (beatoraja 0.8.9 or later). Put the skin folder directly in the `skin` folder of beatoraja.
+  - On beatoraja 0.9.0 or later, you can also show Hangul, simplified Chinese and so on by putting fonts that have them (for example, IBM Plex Sans KR) in the `font` folder of beatoraja.
 - In addition to **7-key**, **5-key** and **9-key** are supported.
 
 ## About Licenses
