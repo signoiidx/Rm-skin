@@ -1,0 +1,72 @@
+-- Fast/Slow of keys and scratch shown separately (beatoraja 0.9.0+).
+-- Run from the skin directory: lua tests/fast_slow_split.lua
+local t = dofile("tests/helper.lua")
+local SPLIT_ON = "Split (beatoraja 0.9.0+)"
+local ids = {["fast"] = true, ["slow"] = true, ["fsms-num"] = true, ["fast-ms-num"] = true, ["slow-ms-num"] = true, ["fsms-num-sc"] = true}
+
+-- Is anything for fast / slow drawn with the timer?
+local function shown(skin, timer)
+	local fast, slow = false, false
+	for _, dst in ipairs(skin.destination) do
+		if ids[dst.id] and dst.timer == timer and dst.draw() then
+			if not dst.id:find("^slow") then fast = true end
+			if not dst.id:find("^fast") then slow = true end
+		end
+	end
+	return fast, slow
+end
+
+local function count(skin, timer)
+	local n = 0
+	for _, dst in ipairs(skin.destination) do
+		if ids[dst.id] and dst.timer == timer then n = n + 1 end
+	end
+	return n
+end
+
+-- 9key has no scratch
+t.check("9key option", t.find(t.header(9).property, t.SPLIT), nil)
+t.check("9key offset", t.find(t.header(9).offset, "F/S Scratch Position"), nil)
+
+for _, key in ipairs({5, 7}) do
+	t.check(key .. "key offset", t.find(t.header(key).offset, "F/S Scratch Position") ~= nil, true)
+	for _, layout in ipairs(t.find(t.header(key).property, "Fast/Slow Type").item) do
+		for _, threshold in ipairs({"Default", "Custom"}) do
+			local label = key .. "key " .. layout.name .. " " .. threshold
+			local selected = {["Fast/Slow Type"] = layout.name, ["Fast/Slow Threshold"] = threshold, [t.SPLIT] = SPLIT_ON}
+
+			-- Older versions fall back to the display for both
+			local old = t.skin(key, selected, nil)
+			t.check(label .. " old version", count(old, 46) > 0 and count(old, 240) + count(old, 243) == 0, true)
+
+			local skin = t.skin(key, selected, {[t.THRESHOLD] = -3})
+			t.check(label .. " shared timer", count(skin, 46), 0)
+			for _, value in ipairs(skin.value) do
+				if value.id == "fsms-num-sc" then
+					t.check(label .. " scratch ref", value.ref, 531)
+				elseif ids[value.id] then
+					t.check(label .. " key ref", value.ref, 528)
+				end
+			end
+
+			local is_ms = layout.name:find("MS", 1, true) ~= nil
+			for _, k in ipairs({0, 40, -40, 5}) do			-- 0 and 5 : PGREAT
+				for _, s in ipairs({0, 40, -40, 5}) do
+					t.options = {[1244] = k == 40, [1245] = k == -40, [1246] = s == 40, [1247] = s == -40}
+					t.numbers = {[528] = k, [531] = s, [525] = s}
+					for name, case in pairs({key = {240, k}, scratch = {243, s}}) do
+						local fast, slow = shown(skin, case[1])
+						local text = label .. " key " .. k .. " scratch " .. s .. " : " .. name
+						if is_ms then
+							t.check(text, fast or slow, math.abs(case[2]) == 40)
+						else
+							t.check(text .. " fast", fast, case[2] == 40)
+							t.check(text .. " slow", slow, case[2] == -40)
+						end
+					end
+				end
+			end
+		end
+	end
+end
+t.finish("fast_slow_split")
