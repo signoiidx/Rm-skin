@@ -5,7 +5,7 @@ local t = dofile("tests/helper.lua")
 for _, key in ipairs({5, 7, 9}) do
 	local header = t.header(key)
 	local number = t.find(header.number, t.THRESHOLD)
-	t.check(key .. "key default", number.def, -3)
+	t.check(key .. "key default", number.def, 0)
 
 	-- The number is shown right below "Fast/Slow Threshold"
 	local items = header.category.property.item

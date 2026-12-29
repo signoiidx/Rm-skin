@@ -625,7 +625,7 @@ function extension.createNumber(property, option_category)
 			break
 		end
 	end
-	return {{category = category, name = extension.FAST_SLOW_THRESHOLD, min = -25, max = 25, def = -3}}
+	return {{category = category, name = extension.FAST_SLOW_THRESHOLD, min = -25, max = 25, def = 0}}
 end
 
 local function processHeader(type)
