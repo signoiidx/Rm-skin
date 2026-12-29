@@ -173,6 +173,9 @@ extension.JUDGE_RULE_POS = 					offsetCount()
 extension.MISSING_FILES_OFF = 				optionCount()
 extension.MISSING_FILES_ON = 				optionCount()
 extension.MISSING_FILES_POS = 				offsetCount()
+extension.PRACTICE_RM_SKIN = 				optionCount()
+extension.PRACTICE_DEFAULT = 				optionCount()
+extension.PRACTICE_POS = 					offsetCount()
 
 -- ========================================================================================================================================================
 
@@ -188,6 +191,7 @@ local original_offset = {
 	{name = "Key Log Position", 				id = extension.KEY_LOG_POS, x = true, y = true},
 	{name = "Judge Rule Position", 				id = extension.JUDGE_RULE_POS, x = true, y = true},
 	{name = "Missing Files Warning Position", 	id = extension.MISSING_FILES_POS, x = true, y = true},
+	{name = "Practice Screen Position", 		id = extension.PRACTICE_POS, x = true, y = true},
 	{name = "Target Position", 					id = TARGET_POS, 				x = true, 	y = true},
 	{name = "Target2 Position", 				id = TARGET2_POS, 				x = true, 	y = true},
 	{name = "Score Rate Position", 				id = SCORE_RATE_POS, 			x = true, 	y = true},
@@ -563,6 +567,10 @@ local original_property = {
 	{name = "Missing Files Warning",					item = {
 		{name = "Off", 									op = extension.MISSING_FILES_OFF},
 		{name = "On (beatoraja 0.9.0+)", 				op = extension.MISSING_FILES_ON}
+	}},
+	{name = "Practice Screen",							item = {
+		{name = "Rm-skin (beatoraja 0.8.9+)", 			op = extension.PRACTICE_RM_SKIN},
+		{name = "Default", 								op = extension.PRACTICE_DEFAULT}
 	}}
 }
 
@@ -1304,6 +1312,93 @@ function extension.addKeyLog(skin, GEOMETRY, notesInfo)
 	if layout == extension.KEY_LOG_BGA then
 		add("key-log-white", panel_x + 56, panel_y + 99, cell * lanes, 2, {200, 200, 200})
 	end
+end
+
+-- Practice settings (beatoraja 0.8.9+). beatoraja draws its own screen on the BGA without skin.practice.
+function extension.addPractice(skin, info_x)
+	if skin_config.option["Practice Screen"] == extension.PRACTICE_DEFAULT then return end
+
+	local ROWS = 10		-- All of the items on single play, so there is no scroll bar
+	local WHITE, GRAY, YELLOW, CYAN, ORANGE = {255, 255, 255}, {170, 180, 190}, {255, 222, 53}, {53, 234, 255}, {255, 170, 60}
+	local x0, y0, w0, h0 = info_x + 8, 446, 600, 486
+	local row_top, row_h = 888, 28
+	local value_x, value_w = x0 + 190, 196
+	local function isSetting() return main_state.option(1080) end
+
+	table.insert(skin.source, {id = "practice_src", path = "parts/key_log/white.png"})
+	table.insert(skin.image, {id = "practice-white", src = "practice_src", x = 0, y = 0, w = 100, h = 100})
+	skin.practice = {id = "practice", visibleItems = ROWS}
+	table.insert(skin.destination, {id = "practice", dst = {{x = 0, y = 0, w = 1, h = 1}}})
+
+	local function add(id, x, y, w, h, color, alpha, draw)
+		table.insert(skin.destination, {id = id, offset = extension.PRACTICE_POS, draw = draw or isSetting, dst = {
+			{x = x, y = y, w = w, h = h, r = color[1], g = color[2], b = color[3], a = alpha or 255}
+		}})
+	end
+	local text_count = 0
+	-- align : 0 = left, 1 = center, 2 = right
+	local function addText(value, x, y, w, size, align, color, draw)
+		text_count = text_count + 1
+		local text = {id = "practice-text-" .. text_count, font = 2, size = size, align = align, overflow = 1}
+		text[type(value) == "function" and "value" or "constantText"] = value
+		table.insert(skin.text, text)
+		add(text.id, x + w * align / 2, y, w, size, color, 255, draw)
+	end
+
+	add("practice-white", x0, y0, w0, h0, {14, 18, 26}, 240)
+	add("practice-white", x0, y0 + h0 - 40, w0, 40, {30, 60, 90})
+	addText("PRACTICE", x0 + 14, y0 + h0 - 33, 200, 26, 0, WHITE)
+	addText("NOW LOADING...", x0 + w0 - 274, y0 + h0 - 31, 260, 20, 2, GRAY, function() return isSetting() and not main_state.option(81) end)
+	addText("1KEY : START", x0 + w0 - 274, y0 + h0 - 31, 260, 20, 2, YELLOW, function() return isSetting() and main_state.option(81) end)
+
+	-- settings
+	for i = 0, ROWS - 1 do
+		local y = row_top - row_h * (i + 1)
+		local function isShown() return isSetting() and main_state.option(3000 + i) end
+		local function isSelected() return isSetting() and main_state.option(3020 + i) end
+		local function getLabel() return main_state.text(1060 + i) or "" end
+		add("practice-white", x0 + 6, y, 380, row_h - 2, {0, 110, 170}, 200, isSelected)
+		addText(getLabel, x0 + 16, y + 3, 170, 20, 0, GRAY, function() return isShown() and not isSelected() end)
+		addText(getLabel, x0 + 16, y + 3, 170, 20, 0, YELLOW, isSelected)
+		addText("<", value_x, y + 3, 24, 20, 1, CYAN, isShown)
+		addText(function()
+			local value = string.gsub(main_state.text(1080 + i) or "", "^%s+", "")
+			return value
+		end, value_x + 24, y + 3, value_w - 48, 20, 1, WHITE, isShown)
+		addText(">", value_x + value_w - 24, y + 3, 24, 20, 1, CYAN, isShown)
+		-- Click the left half = previous, the right half = next
+		table.insert(skin.image, {id = "practice-click-" .. i, src = "practice_src", x = 0, y = 0, w = 100, h = 100, act = 370 + i, click = 2})
+		add("practice-click-" .. i, value_x, y, value_w, row_h - 2, WHITE, 1, isShown)
+	end
+
+	-- judges of the last play
+	local judge_x = x0 + 404
+	addText("FAST", judge_x + 76, row_top - 22, 52, 16, 2, {0, 195, 255})
+	addText("SLOW", judge_x + 132, row_top - 22, 52, 16, 2, {255, 80, 60})
+	for i, v in ipairs({
+		{"PGREAT", 410, {80, 220, 255}}, {"GREAT", 412, YELLOW}, {"GOOD", 414, ORANGE},
+		{"BAD", 416, {255, 110, 60}}, {"POOR", 418, {255, 60, 60}}, {"MISS", 421, {255, 60, 60}}
+	}) do
+		local y = row_top - 22 - 27 * i
+		addText(v[1], judge_x, y, 76, 18, 0, v[3])
+		for side = 0, 1 do
+			addText(function() return string.format("%d", main_state.number(v[2] + side)) end, judge_x + 76 + 56 * side, y, 52, 18, 2, WHITE)
+		end
+	end
+
+	-- graph selected with "GRAPHTYPE", the 9th item
+	for i, name in ipairs({"NOTETYPE", "JUDGE", "EARLYLATE"}) do
+		local id = "practice-graph-" .. name
+		table.insert(skin.judgegraph, {id = id, type = i - 1, backTexOff = 1})
+		add(id, x0 + 12, y0 + 54, w0 - 24, 98, WHITE, 255, function() return isSetting() and main_state.text(1088) == name end)
+	end
+
+	local help = {"SCRATCH : SELECT", "2KEY + SCRATCH : CHANGE     4KEY + SCRATCH : FAST"}
+	if is9key() then
+		help = {"2 / 8KEY : UP     3 / 7KEY : DOWN", "4 / 6KEY : CHANGE     5KEY : FAST"}
+	end
+	addText(help[1], x0 + 14, y0 + 28, w0 - 28, 16, 0, ORANGE)
+	addText(help[2], x0 + 14, y0 + 8, w0 - 28, 16, 0, ORANGE)
 end
 
 function extension.isFastSlowSplit()
@@ -4215,6 +4310,7 @@ local function main()
 	-- # other
 
 	extension.addKeyLog(skin, GEOMETRY, notesInfo)
+	extension.addPractice(skin, GEOMETRY.INFO_POS)
 
 	-- fade in
 	table.insert(skin.destination,

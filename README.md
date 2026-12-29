@@ -13,6 +13,7 @@
 - **Presses and Fast/Slow of each lane** can be shown (beatoraja 0.9.0 or later). Set "Key Log" to "Lane Top" (number of presses, and the ratio of Fast to Slow) or "BGA" (Fast and Slow as a ratio to the presses, the full height is 50%). PGREAT is not included in Fast/Slow. Move it with "Key Log Position".
 - **Judge rule** in use (beatoraja, Lunatic Rave 2, ...) can be shown (beatoraja 0.9.0 or later). Set "Judge Rule" to "On". Move it with "Judge Rule Position".
 - **Warning of missing sound / BGA files** can be shown (beatoraja 0.9.0 or later). Set "Missing Files Warning" to "On". It appears only when files are missing. Move it with "Missing Files Warning Position".
+- **Practice setting screen** has its own design with the judges of the last play and a graph (beatoraja 0.8.9 or later). The values can also be clicked: the left half is previous, the right half is next. Set "Practice Screen" to "Default" to use the screen of beatoraja. Move it with "Practice Screen Position".
 - In addition to **7-key**, **5-key** and **9-key** are supported.
 
 ## About Licenses

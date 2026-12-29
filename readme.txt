@@ -455,6 +455,7 @@ Update History
 	- Added an option to show the best lamp, min BP, max combo, play count and clear count (beatoraja 0.9.0 or later)
 	- Added an option to show the presses and Fast/Slow of each lane (beatoraja 0.9.0 or later)
 	- Added options to show the judge rule and a warning of missing sound / BGA files (beatoraja 0.9.0 or later)
+	- Added the practice setting screen of Rm-skin (beatoraja 0.8.9 or later)
 	- Fixed default file names of "Temeplate_9key : White-Notes" and "Type A_B : Judge & Combo Number"
 	- Update readme.txt
 
