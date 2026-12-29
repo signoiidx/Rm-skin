@@ -163,6 +163,10 @@ extension.RANDOM_PATTERN_POS = 				offsetCount()
 extension.BEST_RECORD_OFF = 				optionCount()
 extension.BEST_RECORD_ON = 					optionCount()
 extension.BEST_RECORD_POS = 				offsetCount()
+extension.KEY_LOG_OFF = 					optionCount()
+extension.KEY_LOG_LANE_TOP = 				optionCount()
+extension.KEY_LOG_BGA = 					optionCount()
+extension.KEY_LOG_POS = 					offsetCount()
 
 -- ========================================================================================================================================================
 
@@ -175,6 +179,7 @@ local original_offset = {
 	{name = "F/S Scratch Position", 			id = extension.FAST_SLOW_SCRATCH_POS, x = true, y = true},
 	{name = "Random Pattern Position", 			id = extension.RANDOM_PATTERN_POS, x = true, y = true},
 	{name = "Best Record Position", 			id = extension.BEST_RECORD_POS, x = true, y = true},
+	{name = "Key Log Position", 				id = extension.KEY_LOG_POS, x = true, y = true},
 	{name = "Target Position", 					id = TARGET_POS, 				x = true, 	y = true},
 	{name = "Target2 Position", 				id = TARGET2_POS, 				x = true, 	y = true},
 	{name = "Score Rate Position", 				id = SCORE_RATE_POS, 			x = true, 	y = true},
@@ -537,6 +542,11 @@ local original_property = {
 	{name = "Best Record",								item = {
 		{name = "Off", 									op = extension.BEST_RECORD_OFF},
 		{name = "On (beatoraja 0.9.0+)", 				op = extension.BEST_RECORD_ON}
+	}},
+	{name = "Key Log",									item = {
+		{name = "Off", 									op = extension.KEY_LOG_OFF},
+		{name = "Lane Top (beatoraja 0.9.0+)", 			op = extension.KEY_LOG_LANE_TOP},
+		{name = "BGA (beatoraja 0.9.0+)", 				op = extension.KEY_LOG_BGA}
 	}}
 }
 
@@ -1068,21 +1078,26 @@ function extension.getNoteColor(skin, source_id, default)
 	return {tonumber(hex:sub(1, 2), 16), tonumber(hex:sub(3, 4), 16), tonumber(hex:sub(5, 6), 16)}
 end
 
+-- Note colors in the order of the lanes, the scratch is the last on 5key / 7key
+function extension.getLaneColors(skin)
+	local W = extension.getNoteColor(skin, "notes_wh_src", "f3f3f3")
+	local B = extension.getNoteColor(skin, "notes_bl_src", "35eaff")
+	local Y = extension.getNoteColor(skin, "notes_ye_src", "ffde35")
+	local S = extension.getNoteColor(skin, "notes_sc_src", "5def35")
+	if is5key() then
+		return {W, B, Y, B, W, S}
+	elseif is9key() then
+		return {S, W, B, W, Y, W, B, W, S}
+	end
+	return {W, B, W, Y, W, B, W, S}
+end
+
 -- Shows which key of the original chart is on each lane, in the order of the lanes on the screen.
 -- event_index(450-458) : keys, 459 : scratch. They are 0 if there is no pattern to show (NORMAL, MIRROR, S-RANDOM..., or older than 0.9.0).
 function extension.addRandomPattern(skin, info_x)
 	if skin_config.option["Random Pattern"] ~= extension.RANDOM_PATTERN_ON then return end
 
-	local W = extension.getNoteColor(skin, "notes_wh_src", "f3f3f3")
-	local B = extension.getNoteColor(skin, "notes_bl_src", "35eaff")
-	local Y = extension.getNoteColor(skin, "notes_ye_src", "ffde35")
-	local S = extension.getNoteColor(skin, "notes_sc_src", "5def35")
-	local colors = {W, B, W, Y, W, B, W, S}
-	if is5key() then
-		colors = {W, B, Y, B, W, S}
-	elseif is9key() then
-		colors = {S, W, B, W, Y, W, B, W, S}
-	end
+	local colors = extension.getLaneColors(skin)
 	local lanes = #colors
 	local scratch = not is9key() and lanes or nil
 
@@ -1149,6 +1164,85 @@ function extension.addBestRecord(skin, info_x)
 			local n = get()
 			return n and string.format("%d", n) or ""
 		end, {255, 255, 255}, function(n) return n ~= nil end)
+	end
+end
+
+-- Shows the presses and Fast/Slow of each lane. Fast/Slow do not include PGREAT.
+-- Lane Top : number of presses, and the ratio of Fast (left) to Slow (right)
+-- BGA : Fast (up) and Slow (down) as a ratio to the presses, the full height is 50%
+function extension.addKeyLog(skin, GEOMETRY, notesInfo)
+	local layout = skin_config.option["Key Log"]
+	if (layout ~= extension.KEY_LOG_LANE_TOP and layout ~= extension.KEY_LOG_BGA) or not main_state.key_log_count then return end
+
+	local FAST, SLOW, WHITE = {0, 195, 255}, {255, 21, 0}, {255, 255, 255}
+	local function add(id, x, y, w, h, color, alpha, draw)
+		table.insert(skin.destination, {id = id, offset = extension.KEY_LOG_POS, draw = draw, dst = {
+			{x = x, y = y, w = w, h = h, r = color[1], g = color[2], b = color[3], a = alpha or 255}
+		}})
+	end
+	local function addText(id, text, x, y, w, size, color)
+		text.id, text.font, text.size, text.align, text.overflow = id, 2, size, 1, 1
+		table.insert(skin.text, text)
+		add(id, x + w / 2, y, w, size, color)
+	end
+	local function addGraph(id, angle, value, x, y, w, h, color)
+		table.insert(skin.graph, {id = id, src = "key_log_src", x = 0, y = 0, w = 100, h = 100, angle = angle, value = value})
+		add(id, x, y, w, h, color)
+	end
+	table.insert(skin.source, {id = "key_log_src", path = "parts/key_log/white.png"})
+	table.insert(skin.image, {id = "key-log-white", src = "key_log_src", x = 0, y = 0, w = 100, h = 100})
+
+	local lanes = is5key() and 6 or is7key() and 8 or 9
+	local scratch = not is9key() and lanes or nil
+	local lane_left = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS
+	local panel_x, panel_y = GEOMETRY.INFO_POS + GEOMETRY.BGA_X, GEOMETRY.BGA_Y
+	local cell = math.floor((GEOMETRY.BGA_W - 60) / lanes)
+	local colors
+	if layout == extension.KEY_LOG_LANE_TOP then
+		add("key-log-white", lane_left, 1024, GEOMETRY.LANE_W, 56, {0, 0, 0}, 190)
+	else
+		add("key-log-white", panel_x, panel_y, GEOMETRY.BGA_W, 190, {0, 0, 0}, 200)
+		addText("key-log-fast", {constantText = "FAST"}, panel_x + 2, panel_y + 128, 50, 18, FAST)
+		addText("key-log-slow", {constantText = "SLOW"}, panel_x + 2, panel_y + 53, 50, 18, {255, 80, 60})
+		colors = extension.getLaneColors(skin)
+	end
+
+	for lane = 1, lanes do
+		-- key_log functions : 0 = scratch, 1-9 = keys. They return a function to read the value.
+		local offset = lane == scratch and 0 or lane
+		local press = main_state.key_log_count(0, offset, "press")
+		local fast = main_state.key_log_count(0, offset, "fast")
+		local slow = main_state.key_log_count(0, offset, "slow")
+		local id = "key-log-" .. lane
+
+		if layout == extension.KEY_LOG_LANE_TOP then
+			local x, w = notesInfo.notes_x[lane] + GEOMETRY.PLAY_POS + 4, notesInfo.notes_w[lane] - 8
+			addText(id .. "-press", {value = function() return string.format("%d", press()) end}, x, 1046, w, 28, WHITE)
+			add("key-log-white", x, 1030, w, 12, {60, 60, 60})
+			add("key-log-white", x, 1030, w, 12, SLOW, 255, function() return fast() + slow() > 0 end)
+			addGraph(id .. "-fast", 0, function()
+				local total = fast() + slow()
+				return total > 0 and fast() / total or 0
+			end, x, 1030, w, 12, FAST)
+		else
+			local column = lane
+			if scratch and isScratchLeft() then
+				column = lane == scratch and 1 or lane + 1
+			end
+			local function getRate(count)
+				return function()
+					local total = press()
+					return total > 0 and math.min(1, count() / total * 2) or 0
+				end
+			end
+			local x = panel_x + 56 + cell * (column - 1)
+			addGraph(id .. "-fast", 1, getRate(fast), x + 5, panel_y + 101, cell - 10, 75, FAST)
+			addGraph(id .. "-slow", 1, getRate(slow), x + 5, panel_y + 99, cell - 10, -75, SLOW)
+			addText(id .. "-name", {constantText = lane == scratch and "S" or tostring(lane)}, x, panel_y + 2, cell, 20, colors[lane])
+		end
+	end
+	if layout == extension.KEY_LOG_BGA then
+		add("key-log-white", panel_x + 56, panel_y + 99, cell * lanes, 2, {200, 200, 200})
 	end
 end
 
@@ -4057,6 +4151,8 @@ local function main()
 -- ========================================================================================================================================================	
 
 	-- # other
+
+	extension.addKeyLog(skin, GEOMETRY, notesInfo)
 
 	-- fade in
 	table.insert(skin.destination,
