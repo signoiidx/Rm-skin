@@ -1,4 +1,6 @@
 # Rm-skin
+> This is a fork of [gibgib1212/Rm-skin](https://github.com/gibgib1212/Rm-skin) (ver 0.2.7.c), modified by [signoiidx](https://github.com/signoiidx) since December 2026 to support beatoraja 0.8.9 / 0.9.0. Please report problems of this version to [signoiidx/Rm-skin](https://github.com/signoiidx/Rm-skin), not to the original author. See `readme.txt` for the changes.
+
 ##### This is simple dark skin for beatoraja inspired by Retsukiya's "R-skin".
 
 ## Features

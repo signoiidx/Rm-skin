@@ -990,7 +990,7 @@ local header = {
 		4:9keys
 	--]]
 	type = 		nil, -- set in ".luaskin"
-	name = 		"Rm-skin ver 0.2.7.c",
+	name = 		"Rm-skin ver 0.2.8",
 	w = 		1920,
 	h = 		1080,
 	loadend = 	3000,
