@@ -26,6 +26,18 @@ end
 
 -- 9key has no scratch
 t.check("9key option", t.find(t.header(9).property, t.SPLIT), nil)
+-- An unsaved item must not be left to beatoraja, which picks a random file
+for _, key in ipairs({5, 7}) do
+	for file, path in pairs({[""] = "S-Fast_Slow.png", ["Fast_Slow.png"] = "*.png"}) do
+		local saved = file ~= "" and {["Fast/Slow: Scratch Character"] = file} or {}
+		local skin = t.skin(key, {["Fast/Slow Type"] = "Sign : Center", [t.SPLIT] = t.find(t.header(key).property, t.SPLIT).item[2].name}, {[t.THRESHOLD] = -3}, saved)
+		local actual
+		for _, source in ipairs(skin.source) do
+			if source.id == "fs_char_sc_src" then actual = source.path end
+		end
+		t.check(key .. "key scratch image, saved = " .. file, actual, "parts/fast_slow/character_scratch/" .. path)
+	end
+end
 t.check("9key image", t.find(t.header(9).filepath, "Fast/Slow: Scratch Character"), nil)
 t.check("9key offset", t.find(t.header(9).offset, "F/S Scratch Position"), nil)
 
@@ -62,12 +74,15 @@ for _, key in ipairs({5, 7}) do
 			for _, target2 in ipairs(t.find(t.header(key).property, "Target2 (Left)").item) do
 				for _, side in ipairs({"Left", "Right"}) do
 					selected["Target2 (Left)"], selected["Scratch Side"] = target2.name, side
-					local y = {}
+					local x, y = {}, {}
 					for _, dst in ipairs(t.skin(key, selected, {[t.THRESHOLD] = -3}).destination) do
-						if ids[dst.id] then y[dst.timer] = dst.dst[1].y end
+						if ids[dst.id] then x[dst.timer], y[dst.timer] = dst.dst[1].x, dst.dst[1].y end
 					end
 					local raised = layout.name:find("Right", 1, true) ~= nil or target2.name ~= "Off"
 					t.check(label .. " height, Target2 " .. target2.name .. ", scratch " .. side, y[243] - y[240], raised and 45 or 0)
+					if layout.name:find("Right", 1, true) == nil then
+						t.check(label .. " position, scratch " .. side, x[243] < x[240], side == "Left")
+					end
 				end
 			end
 

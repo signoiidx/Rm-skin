@@ -3248,7 +3248,9 @@ local function main()
 				table.insert(skin.value, {id = "fsms-num-sc", src = "fsms_num_src", x = 0, y = 0, w = 408, h = 70, divx = 12, divy = 2, digit = 4, ref = sc.number, align = 2})
 				add("fsms-num-sc", 34, function() return isFast() or isSlow() end)
 			else
-				table.insert(skin.source, {id = "fs_char_sc_src", path = "parts/fast_slow/character_scratch/*.png"})
+				-- beatoraja picks a random file if this item is not saved yet, so use the default explicitly
+				local is_saved = skin_config.file_path and skin_config.file_path["Fast/Slow: Scratch Character"]
+				table.insert(skin.source, {id = "fs_char_sc_src", path = "parts/fast_slow/character_scratch/" .. (is_saved and "*" or "S-Fast_Slow") .. ".png"})
 				append_all(skin.image, {
 					{id = "fast-sc", src = "fs_char_sc_src", x = 0, y = 0, w = w, h = 35},
 					{id = "slow-sc", src = "fs_char_sc_src", x = 0, y = 36, w = w, h = 35}

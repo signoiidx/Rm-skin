@@ -33,8 +33,9 @@ function M.find(list, name)
 end
 
 -- selected : {[option name] = item name}, the first item is used for the others
+-- file_path : {[file item name] = file name}, only the items already saved by the user
 -- number : skin_config.number, nil = older than beatoraja 0.9.0
-function M.skin(key, selected, number)
+function M.skin(key, selected, number, file_path)
 	local header = M.header(key)
 	local option = {}
 	for _, property in ipairs(header.property) do
@@ -43,7 +44,7 @@ function M.skin(key, selected, number)
 			option[property.name] = assert(M.find(property.item, selected[property.name]), selected[property.name]).op
 		end
 	end
-	skin_config = {option = option, offset = {}, number = number, get_path = function(path) return path end}
+	skin_config = {option = option, offset = {}, number = number, file_path = file_path or {}, get_path = function(path) return path end}
 	return load(key)
 end
 
