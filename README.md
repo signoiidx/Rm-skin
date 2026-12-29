@@ -6,6 +6,16 @@
 - **The width and height of notes** can be changed freely.
 - **The size and color scheme of the bombs** can be freely changed.
 - **The Fast/Slow threshold** (the interval in milliseconds during which Fast/Slow is hidden) can be freely changed.
+  - Set "Fast/Slow Threshold" to "Custom". On beatoraja 0.9.0 or later, change the value in the skin setting screen. On older versions, edit `customize/CUSTOMIZE.lua`.
+- **Fast/Slow of keys and scratch** can be shown separately on 5key / 7key (beatoraja 0.9.0 or later). Set "Fast/Slow Key & Scratch" to "Split". Move the scratch side with "F/S Scratch Position", and change its image ("S-FAST" / "S-SLOW") with "Fast/Slow: Scratch Character".
+- **Lane pattern of RANDOM** can be shown under "OPTION" (beatoraja 0.9.0 or later). Set "Random Pattern" to "On". The numbers are the original keys, in the order of the lanes, and their colors follow the selected note images ("#rrggbb" at the end of the file name). Nothing is shown for options without a fixed pattern, such as S-RANDOM. Move it with "Random Pattern Position".
+- **Best record** (lamp, min BP, max combo, play count, clear count) can be shown above "HI-SPEED" (beatoraja 0.9.0 or later). Set "Best Record" to "On". The current play is not included. Nothing is shown on builds of 0.9.0 made before December 22, 2026, which do not have the required functions. Move it with "Best Record Position".
+- **Presses and Fast/Slow of each lane** can be shown (beatoraja 0.9.0 or later). Set "Key Log" to "Lane Top" (number of presses, and the ratio of Fast to Slow) or "BGA" (Fast and Slow as a ratio to the presses, the full height is 50%). PGREAT is not included in Fast/Slow. Move it with "Key Log Position".
+- **Judge rule** in use (beatoraja, Lunatic Rave 2, ...) can be shown (beatoraja 0.9.0 or later). Set "Judge Rule" to "On". Move it with "Judge Rule Position".
+- **Warning of missing sound / BGA files** can be shown (beatoraja 0.9.0 or later). Set "Missing Files Warning" to "On". It appears only when files are missing. Move it with "Missing Files Warning Position".
+- **Practice setting screen** has its own design with the judges of the last play and a graph (beatoraja 0.8.9 or later). The values can also be clicked: the left half is previous, the right half is next. Set "Practice Screen" to "Default" to use the screen of beatoraja. Move it with "Practice Screen Position".
+- **Characters that the fonts of the skin do not have** (Ⅱ, ♪, ∞ and so on) are shown with VL Gothic, which comes with beatoraja (beatoraja 0.8.9 or later). Put the skin folder directly in the `skin` folder of beatoraja.
+  - On beatoraja 0.9.0 or later, you can also show Hangul, simplified Chinese and so on by putting fonts that have them (for example, IBM Plex Sans KR) in the `font` folder of beatoraja.
 - In addition to **7-key**, **5-key** and **9-key** are supported.
 
 ## About Licenses

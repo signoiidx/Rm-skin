@@ -75,6 +75,7 @@ local CUSTOM_KEYBEAM_ALPHA = {
 }
 -- Value from -255 to 255
 -- Default : FS_THRESHOLD_DELTA = -3
+-- beatoraja 0.9.0 or later ignores this value. Set it in the skin setting screen instead.
 local CUSTOM_FAST_SLOW_THRESHOLD = {
     FS_THRESHOLD_DELTA = -3
 }

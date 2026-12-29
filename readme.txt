@@ -446,3 +446,17 @@ Update History
 
 	- Fixed a bug that caused a significant drop in FPS when “Static” was selected for the “Gauge Display” option.
 
+12292026
+
+	- Added a numeric option for the "Custom" Fast/Slow threshold (beatoraja 0.9.0 or later)
+	- Added an option to show Fast/Slow of keys and scratch separately on 5key / 7key (beatoraja 0.9.0 or later)
+	- Added images for Fast/Slow of the scratch ("S-FAST" / "S-SLOW")
+	- Added an option to show the lane pattern of RANDOM (beatoraja 0.9.0 or later)
+	- Added an option to show the best lamp, min BP, max combo, play count and clear count (beatoraja 0.9.0 or later)
+	- Added an option to show the presses and Fast/Slow of each lane (beatoraja 0.9.0 or later)
+	- Added options to show the judge rule and a warning of missing sound / BGA files (beatoraja 0.9.0 or later)
+	- Added the practice setting screen of Rm-skin (beatoraja 0.8.9 or later)
+	- Characters that the fonts of the skin do not have are shown with VL Gothic of beatoraja (beatoraja 0.8.9 or later)
+	- Fixed default file names of "Temeplate_9key : White-Notes" and "Type A_B : Judge & Combo Number"
+	- Update readme.txt
+

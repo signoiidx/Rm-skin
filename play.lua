@@ -149,12 +149,49 @@ local GAUGE_TRANSPARENCY = 					offsetCount()
 
 -- ========================================================================================================================================================	
 
+-- Additions for beatoraja 0.9.0+
+-- Keep them in this one table: luaj counts file-level locals toward the limit of 200 local variables in main(), and there is no room left.
+local extension = {}
+
+-- Add new ids at the end, so that the ids in saved settings do not change
+extension.FAST_SLOW_SPLIT_OFF = 			optionCount()
+extension.FAST_SLOW_SPLIT_ON = 				optionCount()
+extension.FAST_SLOW_SCRATCH_POS = 			offsetCount()
+extension.RANDOM_PATTERN_OFF = 				optionCount()
+extension.RANDOM_PATTERN_ON = 				optionCount()
+extension.RANDOM_PATTERN_POS = 				offsetCount()
+extension.BEST_RECORD_OFF = 				optionCount()
+extension.BEST_RECORD_ON = 					optionCount()
+extension.BEST_RECORD_POS = 				offsetCount()
+extension.KEY_LOG_OFF = 					optionCount()
+extension.KEY_LOG_LANE_TOP = 				optionCount()
+extension.KEY_LOG_BGA = 					optionCount()
+extension.KEY_LOG_POS = 					offsetCount()
+extension.JUDGE_RULE_OFF = 					optionCount()
+extension.JUDGE_RULE_ON = 					optionCount()
+extension.JUDGE_RULE_POS = 					offsetCount()
+extension.MISSING_FILES_OFF = 				optionCount()
+extension.MISSING_FILES_ON = 				optionCount()
+extension.MISSING_FILES_POS = 				offsetCount()
+extension.PRACTICE_RM_SKIN = 				optionCount()
+extension.PRACTICE_DEFAULT = 				optionCount()
+extension.PRACTICE_POS = 					offsetCount()
+
+-- ========================================================================================================================================================
+
 -- # offset, filepath, property
 
 local original_offset = {
 	{name = "Judge Position", 					id = JUDGE_POS, 				x = true, 	y = true},
 	{name = "Combo Number Position", 			id = JUDGE_NUM_POS, 			x = true, 	y = true},
 	{name = "F/S Position", 					id = FAST_SLOW_POS, 			x = true, 	y = true},
+	{name = "F/S Scratch Position", 			id = extension.FAST_SLOW_SCRATCH_POS, x = true, y = true},
+	{name = "Random Pattern Position", 			id = extension.RANDOM_PATTERN_POS, x = true, y = true},
+	{name = "Best Record Position", 			id = extension.BEST_RECORD_POS, x = true, y = true},
+	{name = "Key Log Position", 				id = extension.KEY_LOG_POS, x = true, y = true},
+	{name = "Judge Rule Position", 				id = extension.JUDGE_RULE_POS, x = true, y = true},
+	{name = "Missing Files Warning Position", 	id = extension.MISSING_FILES_POS, x = true, y = true},
+	{name = "Practice Screen Position", 		id = extension.PRACTICE_POS, x = true, y = true},
 	{name = "Target Position", 					id = TARGET_POS, 				x = true, 	y = true},
 	{name = "Target2 Position", 				id = TARGET2_POS, 				x = true, 	y = true},
 	{name = "Score Rate Position", 				id = SCORE_RATE_POS, 			x = true, 	y = true},
@@ -278,7 +315,7 @@ local original_filepath = {
 	{name = "Temeplate_5key : Enlarge : Scratch-Mine", 			path = "parts/notes/5keyL/4-6_scratch_mine/*.png", 	def = "Off"},
 
 	-- Notes : 9key
-	{name = "Temeplate_9key : White-Notes", 					path = "parts/notes/9key/1-1_white/*.png", 			def = "White_#Bordered#f3f3f3"},
+	{name = "Temeplate_9key : White-Notes", 					path = "parts/notes/9key/1-1_white/*.png", 			def = "White_#Bordered_#f3f3f3"},
 	{name = "Temeplate_9key : White-Long-Start", 				path = "parts/notes/9key/1-2_white_lnSt/*.png", 	def = "White_#Partition_#f3f3f3"},
 	{name = "Temeplate_9key : White-Long-End", 					path = "parts/notes/9key/1-3_white_lnEn/*.png", 	def = "Off"},
 	{name = "Temeplate_9key : White-Long-Body", 				path = "parts/notes/9key/1-4_white_lnBo/*.png", 	def = "White_#Partition_#f3f3f3"},
@@ -365,7 +402,7 @@ local original_filepath = {
 	{name = "Custom : Yellow-Keybeam", 							path = "parts/keybeam/custom/3_yellow/*.png", 		def = "Blue"},
 	{name = "Custom : Scratch-Keybeam", 						path = "parts/keybeam/custom/4_scratch/*.png", 		def = "Blue"},
 
-	{name = "Type A_B : Judge & Combo Number", 					path = "parts/judge/type_ab/*.png", 				def = "Default_#ColorScheme_TypeA"},
+	{name = "Type A_B : Judge & Combo Number", 					path = "parts/judge/type_ab/*.png", 				def = "Default_#ColorType_A"},
 
 	{name = "Type B_C_D : Combo Number & Score Rate", 			path = "parts/judgenum/*.png", 						def = "Default_Rounded"},
 
@@ -387,6 +424,7 @@ local original_filepath = {
 	{name = "Bomb", 											path = "parts/!_bomb/*.png", 						def = "!_x150%_White_clear_ring_SCUROed"},
 	{name = "Lane Cover", 										path = "parts/lanecover/*.png", 					def = "WaterColor_LightBlue"},
 	{name = "Fast/Slow: Character", 							path = "parts/fast_slow/character/*.png", 			def = "Fast_Slow"},
+	{name = "Fast/Slow: Scratch Character", 					path = "parts/fast_slow/character_scratch/*.png", 	def = "S-Fast_Slow"},
 	{name = "Fast/Slow: Number", 								path = "parts/fast_slow/number/*.png", 				def = "Default"},
 	{name = "Mybest Number", 									path = "parts/scorenum/mybest/*.png", 				def = "Default"},
 	{name = "Target Number", 									path = "parts/scorenum/target/*.png", 				def = "Default"}
@@ -485,6 +523,10 @@ local original_property = {
 		{name = "Default", 								op = FAST_SLOW_THRESHOLD_DEFAULT},
 		{name = "Custom", 								op = FAST_SLOW_THRESHOLD_CUSTOM}
 	}},
+	{name = "Fast/Slow Key & Scratch",					item = {
+		{name = "Together", 							op = extension.FAST_SLOW_SPLIT_OFF},
+		{name = "Split (beatoraja 0.9.0+)", 			op = extension.FAST_SLOW_SPLIT_ON}
+	}},
 	{name = "Gauge Display",							item = {
 		{name = "Default", 								op = GAUGE_DISPLAY_DEFAULT},
 		{name = "Static", 								op = GAUGE_DISPLAY_STATIC}
@@ -504,6 +546,31 @@ local original_property = {
 	{name = "Mascot Display", 							item = {
 		{name = "Stop", 								op = MASCOT_STOP},
 		{name = "Active", 								op = MASCOT_ACTIVE}
+	}},
+	{name = "Random Pattern",							item = {
+		{name = "Off", 									op = extension.RANDOM_PATTERN_OFF},
+		{name = "On (beatoraja 0.9.0+)", 				op = extension.RANDOM_PATTERN_ON}
+	}},
+	{name = "Best Record",								item = {
+		{name = "Off", 									op = extension.BEST_RECORD_OFF},
+		{name = "On (beatoraja 0.9.0+)", 				op = extension.BEST_RECORD_ON}
+	}},
+	{name = "Key Log",									item = {
+		{name = "Off", 									op = extension.KEY_LOG_OFF},
+		{name = "Lane Top (beatoraja 0.9.0+)", 			op = extension.KEY_LOG_LANE_TOP},
+		{name = "BGA (beatoraja 0.9.0+)", 				op = extension.KEY_LOG_BGA}
+	}},
+	{name = "Judge Rule",								item = {
+		{name = "Off", 									op = extension.JUDGE_RULE_OFF},
+		{name = "On (beatoraja 0.9.0+)", 				op = extension.JUDGE_RULE_ON}
+	}},
+	{name = "Missing Files Warning",					item = {
+		{name = "Off", 									op = extension.MISSING_FILES_OFF},
+		{name = "On (beatoraja 0.9.0+)", 				op = extension.MISSING_FILES_ON}
+	}},
+	{name = "Practice Screen",							item = {
+		{name = "Rm-skin (beatoraja 0.8.9+)", 			op = extension.PRACTICE_RM_SKIN},
+		{name = "Default", 								op = extension.PRACTICE_DEFAULT}
 	}}
 }
 
@@ -547,6 +614,26 @@ local function createTable(original_table, exclude_names, category_name)
         end
     end
     return t, c
+end
+
+-- Numeric options. Older versions ignore them.
+extension.FAST_SLOW_THRESHOLD = "Fast/Slow Threshold : Custom Value (ms, +/- from Default)"
+
+function extension.createNumber(property, option_category)
+	local category = "Number1"
+	-- Show the number right below "Fast/Slow Threshold"
+	for _, v in ipairs(property) do
+		if v.name == "Fast/Slow Threshold" then
+			for i, item in ipairs(option_category.item) do
+				if item == v.category then
+					table.insert(option_category.item, i + 1, category)
+					break
+				end
+			end
+			break
+		end
+	end
+	return {{category = category, name = extension.FAST_SLOW_THRESHOLD, min = -25, max = 25, def = 0}}
 end
 
 local function processHeader(type)
@@ -765,13 +852,15 @@ local function processHeader(type)
 
 			-- 1 : property -> Option
 			do
-				exclude_names = {"Lane Center", "Notes 5Key Align"}
+				exclude_names = {"Lane Center", "Notes 5Key Align", "Fast/Slow Key & Scratch"}
 				h.property, c.property = createTable(original_property, exclude_names, "Option")
 			end
 
 			-- 2 : filepath -> Image
 			do
 				exclude_names = {
+					"Fast/Slow: Scratch Character",
+
 					-- Notes : 7key
 					"Temeplate_7key : White-Notes",
 					"Temeplate_7key : White-Long-Start",
@@ -881,9 +970,14 @@ local function processHeader(type)
 			end
 
 			-- 3 : offset -> Offset
+			exclude_names = {"F/S Scratch Position"}
 			h.offset, c.offset = createTable(original_offset, exclude_names, "Offset")
 
 		end
+
+		-- 4 : number -> Option
+		h.number = extension.createNumber(h.property, c.property)
+
 		return h, c
 	end
 end
@@ -908,6 +1002,7 @@ local header = {
 	property = 	nil,
 	filepath = 	nil,
 	offset = 	nil,
+	number = 	nil,
 	category = 	nil,
 	process = 	processHeader
 }
@@ -988,6 +1083,343 @@ local function isMascotStop() 			return skin_config.option["Mascot Display"] == 
 -- ========================================================================================================================================================	
 
 -- # main function
+
+-- skin_config.number exists only in beatoraja 0.9.0+, as the ids for key / scratch do
+-- Color of the selected note image, read from the end of its file name ("..._#f3f3f3.png")
+function extension.getNoteColor(skin, source_id, default)
+	local hex
+	for _, source in ipairs(skin.source) do
+		if source.id == source_id then
+			-- An unsaved item is chosen at random every time, so fix the file here to use the same one for the notes
+			local file = tostring(skin_config.get_path(source.path)):gsub("\\", "/"):match("(parts/notes/[^*]+)$")
+			if file then
+				source.path = file
+				hex = file:match("#(%x%x%x%x%x%x)%.%w+$")
+			end
+		end
+	end
+	hex = hex or default
+	return {tonumber(hex:sub(1, 2), 16), tonumber(hex:sub(3, 4), 16), tonumber(hex:sub(5, 6), 16)}
+end
+
+-- Note colors in the order of the lanes, the scratch is the last on 5key / 7key
+function extension.getLaneColors(skin)
+	local W = extension.getNoteColor(skin, "notes_wh_src", "f3f3f3")
+	local B = extension.getNoteColor(skin, "notes_bl_src", "35eaff")
+	local Y = extension.getNoteColor(skin, "notes_ye_src", "ffde35")
+	local S = extension.getNoteColor(skin, "notes_sc_src", "5def35")
+	if is5key() then
+		return {W, B, Y, B, W, S}
+	elseif is9key() then
+		return {S, W, B, W, Y, W, B, W, S}
+	end
+	return {W, B, W, Y, W, B, W, S}
+end
+
+-- Shows which key of the original chart is on each lane, in the order of the lanes on the screen.
+-- event_index(450-458) : keys, 459 : scratch. They are 0 if there is no pattern to show (NORMAL, MIRROR, S-RANDOM..., or older than 0.9.0).
+function extension.addRandomPattern(skin, info_x)
+	if skin_config.option["Random Pattern"] ~= extension.RANDOM_PATTERN_ON then return end
+
+	local colors = extension.getLaneColors(skin)
+	local lanes = #colors
+	local scratch = not is9key() and lanes or nil
+
+	local function getSource(lane)
+		if main_state.event_index(450) <= 0 then return 0 end
+		if lane ~= scratch then return main_state.event_index(450 + lane - 1) end
+		local source = main_state.event_index(459)
+		return source > 0 and source or scratch			-- 0 : the scratch is not shuffled
+	end
+
+	local cell = 16
+	local left = info_x + 407 + math.floor((146 - cell * lanes) / 2)
+	for lane = 1, lanes do
+		local column = lane
+		if scratch and isScratchLeft() then
+			column = lane == scratch and 1 or lane + 1
+		end
+		for source = 1, lanes do
+			local id = "random-pattern-" .. lane .. "-" .. source
+			local color = colors[source]
+			table.insert(skin.text, {id = id, font = 2, size = 28, align = 1, constantText = source == scratch and "S" or tostring(source)})
+			table.insert(skin.destination, {id = id, offset = extension.RANDOM_PATTERN_POS, draw = function() return getSource(lane) == source end, dst = {
+				{x = left + cell * (column - 1) + cell / 2, y = 148, w = cell, h = 28, r = color[1], g = color[2], b = color[3]}
+			}})
+		end
+	end
+end
+
+-- Shows the saved record of the chart (the current play is not included).
+-- The functions do not exist before 0.9.0, and return nil until the score is loaded or if there is no value.
+function extension.addBestRecord(skin, info_x)
+	if skin_config.option["Best Record"] ~= extension.BEST_RECORD_ON or not main_state.clear_best then return end
+
+	local lamps = {		-- ClearType 0-10
+		[0] = {"NO PLAY", 128, 128, 128}, {"FAILED", 200, 60, 60}, {"A-EASY", 200, 120, 255}, {"L-A-EASY", 255, 130, 220}, {"EASY", 100, 230, 100},
+		{"NORMAL", 80, 180, 255}, {"HARD", 255, 80, 80}, {"EX-HARD", 255, 220, 50}, {"FULLCOMBO", 80, 255, 240}, {"PERFECT", 150, 255, 150}, {"MAX", 255, 255, 255}
+	}
+	local width = 116
+	local function add(column, id, label, get, text, color, is_shown)
+		local center = info_x + 18 + width * (column - 1) + width / 2
+		append_all(skin.text, {
+			{id = id .. "-label", font = 2, size = 15, align = 1, constantText = label},
+			{id = id, font = 2, size = 24, align = 1, overflow = 1, value = text}
+		})
+		local function draw() return is_shown(get()) end
+		append_all(skin.destination, {
+			{id = id .. "-label", offset = extension.BEST_RECORD_POS, draw = draw, dst = {{x = center, y = 247, w = width - 6, h = 15}}},
+			{id = id, offset = extension.BEST_RECORD_POS, draw = draw, dst = {{x = center, y = 222, w = width - 6, h = 24, r = color[1], g = color[2], b = color[3]}}}
+		})
+	end
+
+	for clear = 0, 10 do
+		local lamp = lamps[clear]
+		add(1, "best-lamp-" .. clear, "BEST LAMP", main_state.clear_best, function() return lamp[1] end, {lamp[2], lamp[3], lamp[4]}, function(v) return v == clear end)
+	end
+	for i, v in ipairs({
+		{"best-bp", "MIN BP", main_state.minbp_best},
+		{"best-combo", "MAX COMBO", main_state.maxcombo_best},
+		{"best-play", "PLAY", main_state.playcount},
+		{"best-clear", "CLEAR", main_state.clearcount}
+	}) do
+		local get = v[3]
+		add(i + 1, v[1], v[2], get, function()
+			local n = get()
+			return n and string.format("%d", n) or ""
+		end, {255, 255, 255}, function(n) return n ~= nil end)
+	end
+end
+
+-- Shows the name of the judge rule in use (beatoraja, Lunatic Rave 2, ...)
+function extension.addJudgeRule(skin, info_x)
+	if skin_config.option["Judge Rule"] ~= extension.JUDGE_RULE_ON or not skin_config.number then return end
+
+	local function getName() return main_state.text(1011) or "" end
+	local function draw() return getName() ~= "" end
+	append_all(skin.text, {
+		{id = "judge-rule-label", font = 2, size = 15, align = 1, constantText = "JUDGE RULE"},
+		{id = "judge-rule", font = 2, size = 22, align = 1, overflow = 1, value = getName}
+	})
+	append_all(skin.destination, {
+		{id = "judge-rule-label", offset = extension.JUDGE_RULE_POS, draw = draw, dst = {{x = info_x + 480, y = 122, w = 200, h = 15}}},
+		{id = "judge-rule", offset = extension.JUDGE_RULE_POS, draw = draw, dst = {{x = info_x + 480, y = 97, w = 200, h = 22}}}
+	})
+end
+
+-- Warns that sound / BGA files of the chart are missing, between the artist and the BGA.
+-- beatoraja checks the files in the background, so the values can change after the skin is loaded.
+function extension.addMissingFiles(skin, info_x)
+	if skin_config.option["Missing Files Warning"] ~= extension.MISSING_FILES_ON or not skin_config.number then return end
+
+	local function getRate(label, integer_id, decimal_id)
+		local integer, decimal = main_state.number(integer_id), main_state.number(decimal_id)
+		-- Negative = no value
+		if not integer or integer < 0 or not decimal or decimal < 0 then return nil end
+		return string.format("%s %d.%d%%", label, integer, decimal)
+	end
+	local is_left = isScratchRight()
+	table.insert(skin.text, {id = "missing-files", font = 2, size = 18, align = is_left and 0 or 2, overflow = 1, value = function()
+		local rates = {}
+		if main_state.option(1187) then table.insert(rates, getRate("SOUND", 355, 356)) end
+		if main_state.option(1188) then table.insert(rates, getRate("BGA", 357, 358)) end
+		local count = main_state.number(359)
+		local text = "FILES MISSING"
+		if count and count > 0 then
+			text = string.format(count == 1 and "%d FILE MISSING" or "%d FILES MISSING", count)
+		end
+		return #rates > 0 and text .. " (AVAILABLE: " .. table.concat(rates, ", ") .. ")" or text
+	end})
+	table.insert(skin.destination, {id = "missing-files", offset = extension.MISSING_FILES_POS, draw = function() return main_state.option(1186) end, dst = {
+		{x = info_x + (is_left and 8 or 608), y = 937, w = 600, h = 18, r = 255, g = 110, b = 80}
+	}})
+end
+
+-- Shows the presses and Fast/Slow of each lane. Fast/Slow do not include PGREAT.
+-- Lane Top : number of presses, and the ratio of Fast (left) to Slow (right)
+-- BGA : Fast (up) and Slow (down) as a ratio to the presses, the full height is 50%
+function extension.addKeyLog(skin, GEOMETRY, notesInfo)
+	local layout = skin_config.option["Key Log"]
+	if (layout ~= extension.KEY_LOG_LANE_TOP and layout ~= extension.KEY_LOG_BGA) or not main_state.key_log_count then return end
+
+	local FAST, SLOW, WHITE = {0, 195, 255}, {255, 21, 0}, {255, 255, 255}
+	local function add(id, x, y, w, h, color, alpha, draw)
+		table.insert(skin.destination, {id = id, offset = extension.KEY_LOG_POS, draw = draw, dst = {
+			{x = x, y = y, w = w, h = h, r = color[1], g = color[2], b = color[3], a = alpha or 255}
+		}})
+	end
+	local function addText(id, text, x, y, w, size, color)
+		text.id, text.font, text.size, text.align, text.overflow = id, 2, size, 1, 1
+		table.insert(skin.text, text)
+		add(id, x + w / 2, y, w, size, color)
+	end
+	local function addGraph(id, angle, value, x, y, w, h, color)
+		table.insert(skin.graph, {id = id, src = "key_log_src", x = 0, y = 0, w = 100, h = 100, angle = angle, value = value})
+		add(id, x, y, w, h, color)
+	end
+	table.insert(skin.source, {id = "key_log_src", path = "parts/key_log/white.png"})
+	table.insert(skin.image, {id = "key-log-white", src = "key_log_src", x = 0, y = 0, w = 100, h = 100})
+
+	local lanes = is5key() and 6 or is7key() and 8 or 9
+	local scratch = not is9key() and lanes or nil
+	local lane_left = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS
+	local panel_x, panel_y = GEOMETRY.INFO_POS + GEOMETRY.BGA_X, GEOMETRY.BGA_Y
+	local cell = math.floor((GEOMETRY.BGA_W - 60) / lanes)
+	local colors
+	if layout == extension.KEY_LOG_LANE_TOP then
+		add("key-log-white", lane_left, 1024, GEOMETRY.LANE_W, 56, {0, 0, 0}, 190)
+	else
+		add("key-log-white", panel_x, panel_y, GEOMETRY.BGA_W, 190, {0, 0, 0}, 200)
+		addText("key-log-fast", {constantText = "FAST"}, panel_x + 2, panel_y + 128, 50, 18, FAST)
+		addText("key-log-slow", {constantText = "SLOW"}, panel_x + 2, panel_y + 53, 50, 18, {255, 80, 60})
+		colors = extension.getLaneColors(skin)
+	end
+
+	for lane = 1, lanes do
+		-- key_log functions : 0 = scratch, 1-9 = keys. They return a function to read the value.
+		local offset = lane == scratch and 0 or lane
+		local press = main_state.key_log_count(0, offset, "press")
+		local fast = main_state.key_log_count(0, offset, "fast")
+		local slow = main_state.key_log_count(0, offset, "slow")
+		local id = "key-log-" .. lane
+
+		if layout == extension.KEY_LOG_LANE_TOP then
+			local x, w = notesInfo.notes_x[lane] + GEOMETRY.PLAY_POS + 4, notesInfo.notes_w[lane] - 8
+			addText(id .. "-press", {value = function() return string.format("%d", press()) end}, x, 1046, w, 28, WHITE)
+			add("key-log-white", x, 1030, w, 12, {60, 60, 60})
+			add("key-log-white", x, 1030, w, 12, SLOW, 255, function() return fast() + slow() > 0 end)
+			addGraph(id .. "-fast", 0, function()
+				local total = fast() + slow()
+				return total > 0 and fast() / total or 0
+			end, x, 1030, w, 12, FAST)
+		else
+			local column = lane
+			if scratch and isScratchLeft() then
+				column = lane == scratch and 1 or lane + 1
+			end
+			local function getRate(count)
+				return function()
+					local total = press()
+					return total > 0 and math.min(1, count() / total * 2) or 0
+				end
+			end
+			local x = panel_x + 56 + cell * (column - 1)
+			addGraph(id .. "-fast", 1, getRate(fast), x + 5, panel_y + 101, cell - 10, 75, FAST)
+			addGraph(id .. "-slow", 1, getRate(slow), x + 5, panel_y + 99, cell - 10, -75, SLOW)
+			addText(id .. "-name", {constantText = lane == scratch and "S" or tostring(lane)}, x, panel_y + 2, cell, 20, colors[lane])
+		end
+	end
+	if layout == extension.KEY_LOG_BGA then
+		add("key-log-white", panel_x + 56, panel_y + 99, cell * lanes, 2, {200, 200, 200})
+	end
+end
+
+-- Practice settings (beatoraja 0.8.9+). beatoraja draws its own screen on the BGA without skin.practice.
+function extension.addPractice(skin, info_x)
+	if skin_config.option["Practice Screen"] == extension.PRACTICE_DEFAULT then return end
+
+	local ROWS = 10		-- All of the items on single play, so there is no scroll bar
+	local WHITE, GRAY, YELLOW, CYAN, ORANGE = {255, 255, 255}, {170, 180, 190}, {255, 222, 53}, {53, 234, 255}, {255, 170, 60}
+	local x0, y0, w0, h0 = info_x + 8, 446, 600, 486
+	local row_top, row_h = 888, 28
+	local value_x, value_w = x0 + 190, 196
+	local function isSetting() return main_state.option(1080) end
+
+	table.insert(skin.source, {id = "practice_src", path = "parts/key_log/white.png"})
+	table.insert(skin.image, {id = "practice-white", src = "practice_src", x = 0, y = 0, w = 100, h = 100})
+	skin.practice = {id = "practice", visibleItems = ROWS}
+	table.insert(skin.destination, {id = "practice", dst = {{x = 0, y = 0, w = 1, h = 1}}})
+
+	local function add(id, x, y, w, h, color, alpha, draw)
+		table.insert(skin.destination, {id = id, offset = extension.PRACTICE_POS, draw = draw or isSetting, dst = {
+			{x = x, y = y, w = w, h = h, r = color[1], g = color[2], b = color[3], a = alpha or 255}
+		}})
+	end
+	local text_count = 0
+	-- align : 0 = left, 1 = center, 2 = right
+	local function addText(value, x, y, w, size, align, color, draw)
+		text_count = text_count + 1
+		local text = {id = "practice-text-" .. text_count, font = 2, size = size, align = align, overflow = 1}
+		text[type(value) == "function" and "value" or "constantText"] = value
+		table.insert(skin.text, text)
+		add(text.id, x + w * align / 2, y, w, size, color, 255, draw)
+	end
+
+	add("practice-white", x0, y0, w0, h0, {14, 18, 26}, 240)
+	add("practice-white", x0, y0 + h0 - 40, w0, 40, {30, 60, 90})
+	addText("PRACTICE", x0 + 14, y0 + h0 - 33, 200, 26, 0, WHITE)
+	addText("NOW LOADING...", x0 + w0 - 274, y0 + h0 - 31, 260, 20, 2, GRAY, function() return isSetting() and not main_state.option(81) end)
+	addText("1KEY : START", x0 + w0 - 274, y0 + h0 - 31, 260, 20, 2, YELLOW, function() return isSetting() and main_state.option(81) end)
+
+	-- settings
+	for i = 0, ROWS - 1 do
+		local y = row_top - row_h * (i + 1)
+		local function isShown() return isSetting() and main_state.option(3000 + i) end
+		local function isSelected() return isSetting() and main_state.option(3020 + i) end
+		local function getLabel() return main_state.text(1060 + i) or "" end
+		add("practice-white", x0 + 6, y, 380, row_h - 2, {0, 110, 170}, 200, isSelected)
+		addText(getLabel, x0 + 16, y + 3, 170, 20, 0, GRAY, function() return isShown() and not isSelected() end)
+		addText(getLabel, x0 + 16, y + 3, 170, 20, 0, YELLOW, isSelected)
+		addText("<", value_x, y + 3, 24, 20, 1, CYAN, isShown)
+		addText(function()
+			local value = string.gsub(main_state.text(1080 + i) or "", "^%s+", "")
+			return value
+		end, value_x + 24, y + 3, value_w - 48, 20, 1, WHITE, isShown)
+		addText(">", value_x + value_w - 24, y + 3, 24, 20, 1, CYAN, isShown)
+		-- Click the left half = previous, the right half = next
+		table.insert(skin.image, {id = "practice-click-" .. i, src = "practice_src", x = 0, y = 0, w = 100, h = 100, act = 370 + i, click = 2})
+		add("practice-click-" .. i, value_x, y, value_w, row_h - 2, WHITE, 1, isShown)
+	end
+
+	-- judges of the last play
+	local judge_x = x0 + 404
+	addText("FAST", judge_x + 76, row_top - 22, 52, 16, 2, {0, 195, 255})
+	addText("SLOW", judge_x + 132, row_top - 22, 52, 16, 2, {255, 80, 60})
+	for i, v in ipairs({
+		{"PGREAT", 410, {80, 220, 255}}, {"GREAT", 412, YELLOW}, {"GOOD", 414, ORANGE},
+		{"BAD", 416, {255, 110, 60}}, {"POOR", 418, {255, 60, 60}}, {"MISS", 421, {255, 60, 60}}
+	}) do
+		local y = row_top - 22 - 27 * i
+		addText(v[1], judge_x, y, 76, 18, 0, v[3])
+		for side = 0, 1 do
+			addText(function() return string.format("%d", main_state.number(v[2] + side)) end, judge_x + 76 + 56 * side, y, 52, 18, 2, WHITE)
+		end
+	end
+
+	-- graph selected with "GRAPHTYPE", the 9th item
+	for i, name in ipairs({"NOTETYPE", "JUDGE", "EARLYLATE"}) do
+		local id = "practice-graph-" .. name
+		table.insert(skin.judgegraph, {id = id, type = i - 1, backTexOff = 1})
+		add(id, x0 + 12, y0 + 54, w0 - 24, 98, WHITE, 255, function() return isSetting() and main_state.text(1088) == name end)
+	end
+
+	local help = {"SCRATCH : SELECT", "2KEY + SCRATCH : CHANGE     4KEY + SCRATCH : FAST"}
+	if is9key() then
+		help = {"2 / 8KEY : UP     3 / 7KEY : DOWN", "4 / 6KEY : CHANGE     5KEY : FAST"}
+	end
+	addText(help[1], x0 + 14, y0 + 28, w0 - 28, 16, 0, ORANGE)
+	addText(help[2], x0 + 14, y0 + 8, w0 - 28, 16, 0, ORANGE)
+end
+
+function extension.isFastSlowSplit()
+	return not is9key() and skin_config.number ~= nil and skin_config.option["Fast/Slow Key & Scratch"] == extension.FAST_SLOW_SPLIT_ON
+end
+
+function extension.getFastSlowIds(is_scratch)
+	local ids
+	if not extension.isFastSlowSplit() then
+		ids = {fast = 1242, slow = 1243, number = 525, timer = 46}
+		ids.notPerfect = function() return not main_state.option(241) end
+		return ids
+	elseif is_scratch then
+		ids = {fast = 1246, slow = 1247, number = 531, timer = 243}
+	else
+		ids = {fast = 1244, slow = 1245, number = 528, timer = 240}
+	end
+	-- fast / slow are false on PGREAT
+	ids.notPerfect = function() return main_state.option(ids.fast) or main_state.option(ids.slow) end
+	return ids
+end
 
 local function main()
 
@@ -1379,7 +1811,12 @@ local function main()
 	end
 
 	if not isFastSlowThresholdDef() then
-		do
+		local threshold_delta = skin_config.number and skin_config.number[extension.FAST_SLOW_THRESHOLD]
+		if threshold_delta then
+			-- beatoraja 0.9.0+ : value from the skin setting screen
+			FS_THRESHOLD = math.max(FS_THRESHOLD + threshold_delta, 0)
+		else
+			-- older versions : value from CUSTOMIZE.lua
 			local lua_path = skin_config.get_path("customize/CUSTOMIZE.lua")
 			local status, result = pcall(function()
 				return dofile(lua_path).load("CUSTOM_FAST_SLOW_THRESHOLD")
@@ -1392,16 +1829,16 @@ local function main()
 		end
 	end
 
-	local function predicateFast()
-		if main_state.number(525) >= FS_THRESHOLD and main_state.number(525) >= 0 then
+	local function predicateFast(number)
+		if main_state.number(number) >= FS_THRESHOLD and main_state.number(number) >= 0 then
 			return true
 		else
 			return false
 		end
 	end
 
-	local function predicateSlow()
-		if main_state.number(525) <= -FS_THRESHOLD and main_state.number(525) <= 0 then
+	local function predicateSlow(number)
+		if main_state.number(number) <= -FS_THRESHOLD and main_state.number(number) <= 0 then
 			return true
 		else
 			return false
@@ -1579,10 +2016,13 @@ local function main()
 	}
 	key_type = nil
 
+	-- VL Gothic comes with beatoraja. It has the characters that Rounded M+ does not have, such as Roman numerals and music notes.
+	-- beatoraja 0.9.0 or later also uses the fonts in its "font" folder by itself. Older than 0.8.9 ignores this.
+	extension.FALLBACK_FONT = {{path = "../../font/VL-Gothic-Regular.ttf"}}
 	skin.font = {
-		{id = 0, path = "font/rounded-x-mplus-1mn-regular.ttf"},
-		{id = 1, path = "font/rounded-x-mplus-1mn-medium.ttf"},
-		{id = 2, path = "font/rounded-x-mplus-1mn-bold.ttf"}
+		{id = 0, path = "font/rounded-x-mplus-1mn-regular.ttf", fallback = extension.FALLBACK_FONT},
+		{id = 1, path = "font/rounded-x-mplus-1mn-medium.ttf", fallback = extension.FALLBACK_FONT},
+		{id = 2, path = "font/rounded-x-mplus-1mn-bold.ttf", fallback = extension.FALLBACK_FONT}
 	}
 	skin.image = {
 		-- # common image
@@ -2427,6 +2867,10 @@ local function main()
 		end
 	end
 	table.insert(skin.destination, {id = "lane-op-tx", dst = {{x = GEOMETRY.INFO_POS + 407, y = 184, w = 146, h = 19}}})
+	extension.addRandomPattern(skin, GEOMETRY.INFO_POS)
+	extension.addBestRecord(skin, GEOMETRY.INFO_POS)
+	extension.addJudgeRule(skin, GEOMETRY.INFO_POS)
+	extension.addMissingFiles(skin, GEOMETRY.INFO_POS)
 
 	-- Hi-Speed type
 	if isHiSpeedRelative() then
@@ -3005,133 +3449,187 @@ local function main()
 	table.insert(skin.destination,{id = "judge"})
 
 	-- fast/slow
-	if not isFastSlowMSCenter() and not isFastSlowMSRnL() then
-		table.insert(skin.source, {id = "fs_char_src", 	path = "parts/fast_slow/character/*.png"})
-		append_all(skin.image, {
-			{id = "fast", src = "fs_char_src", x = 0, y = 0, w = 148, h = 35},
-			{id = "slow", src = "fs_char_src", x = 0, y = 36, w = 148, h = 35}
-		})
-		if isFastSlowThresholdDef() and isFastSlowCenter() then
-			append_all(skin.destination, {
-				{id = "fast", offsets = {3, JUDGELINE_POS, FAST_SLOW_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = 46, draw = function()
-					return main_state.option(1242) and eliminateZeroNumber(525)
-				end, dst = {
-					{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER + (-74), y = GEOMETRY.TRACER_Y, w = 148, h = 35, a = 255, acc = 2},
-					{time = 500}
-				}},
-				{id = "slow", offsets = {3, JUDGELINE_POS, FAST_SLOW_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = 46, draw = function()
-					return main_state.option(1243) and eliminateZeroNumber(525)
-				end, dst = {
-					{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER + (-74), y = GEOMETRY.TRACER_Y, w = 148, h = 35, a = 255, acc = 2},
-					{time = 500}
-				}}
+	do
+		local fs = extension.getFastSlowIds(false)
+		if not isFastSlowMSCenter() and not isFastSlowMSRnL() then
+			table.insert(skin.source, {id = "fs_char_src", 	path = "parts/fast_slow/character/*.png"})
+			append_all(skin.image, {
+				{id = "fast", src = "fs_char_src", x = 0, y = 0, w = 148, h = 35},
+				{id = "slow", src = "fs_char_src", x = 0, y = 36, w = 148, h = 35}
 			})
-		elseif isFastSlowThresholdDef() and isFastSlowRnL() then
-			append_all(skin.destination, {
-				{id = "fast", offsets = {3, JUDGELINE_POS, FAST_SLOW_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = 46, draw = function()
-					return main_state.option(1242) and eliminateZeroNumber(525)
-				end, dst = {
-					{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER + (-GEOMETRY.LANE_DISTANCE), y = GEOMETRY.TRACER_Y, w = 148, h = 35, a = 255, acc = 2},
-					{time = 500}
-				}},
-				{id = "slow", offsets = {3, JUDGELINE_POS, FAST_SLOW_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = 46, draw = function()
-					return main_state.option(1243) and eliminateZeroNumber(525)
-				end, dst = {
-					{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER + GEOMETRY.LANE_DISTANCE + (-148), y = GEOMETRY.TRACER_Y, w = 148, h = 35, a = 255, acc = 2},
-					{time = 500}
-				}}
-			})
-		elseif not isFastSlowThresholdDef() and isFastSlowCenter() then
-			append_all(skin.destination, {
-				{id = "fast", offsets = {3, JUDGELINE_POS, FAST_SLOW_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = 46, draw = function()
-					return predicateFast() and eliminateZeroNumber(525)
-				end, dst = {
-					{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER + (-74), y = GEOMETRY.TRACER_Y, w = 148, h = 35, a = 255, acc = 2},
-					{time = 500}
-				}},
-				{id = "slow", offsets = {3, JUDGELINE_POS, FAST_SLOW_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = 46, draw = function()
-					return predicateSlow() and eliminateZeroNumber(525)
-				end, dst = {
-					{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER + (-74), y = GEOMETRY.TRACER_Y, w = 148, h = 35, a = 255, acc = 2},
-					{time = 500}
-				}}
-			})
-		elseif not isFastSlowThresholdDef() and isFastSlowRnL() then
-			append_all(skin.destination, {
-				{id = "fast", offsets = {3, JUDGELINE_POS, FAST_SLOW_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = 46, draw = function()
-					return predicateFast() and eliminateZeroNumber(525)
-				end, dst = {
-					{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER + (-GEOMETRY.LANE_DISTANCE), y = GEOMETRY.TRACER_Y, w = 148, h = 35, a = 255, acc = 2},
-					{time = 500}
-				}},
-				{id = "slow", offsets = {3, JUDGELINE_POS, FAST_SLOW_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = 46, draw = function()
-					return predicateSlow() and eliminateZeroNumber(525)
-				end, dst = {
-					{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER + GEOMETRY.LANE_DISTANCE + (-148), y = GEOMETRY.TRACER_Y, w = 148, h = 35, a = 255, acc = 2},
-					{time = 500}
-				}}
-			})
-		end
-	else
-		table.insert(skin.source, {id = "fsms_num_src", path = "parts/fast_slow/number/*.png"})
-		if isFastSlowMSCenter() then
-			table.insert(skin.value, {id = "fsms-num", src = "fsms_num_src", x = 0, y = 0, w = 408, h = 70, divx = 12, divy = 2, digit = 4, ref = 525, align = 2})
-			if isFastSlowThresholdDef() then
-				table.insert(skin.destination,	{
-					id = "fsms-num", offsets = {3, JUDGELINE_POS, FAST_SLOW_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = 46, draw = function()
-						return not main_state.option(241) and eliminateZeroNumber(525)
+			if isFastSlowThresholdDef() and isFastSlowCenter() then
+				append_all(skin.destination, {
+					{id = "fast", offsets = {3, JUDGELINE_POS, FAST_SLOW_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = fs.timer, draw = function()
+						return main_state.option(fs.fast) and eliminateZeroNumber(fs.number)
 					end, dst = {
-						{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER + (-85), y = GEOMETRY.TRACER_Y, w = 34, h = 35, a = 255, acc = 2},
+						{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER + (-74), y = GEOMETRY.TRACER_Y, w = 148, h = 35, a = 255, acc = 2},
 						{time = 500}
-					}
-				})
-			elseif not isFastSlowThresholdDef() then
-				table.insert(skin.destination,	{
-					id = "fsms-num", offsets = {3, JUDGELINE_POS, FAST_SLOW_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = 46, draw = function()
-						if eliminateZeroNumber(525) then
-							return predicateFast() or predicateSlow()
-						end
+					}},
+					{id = "slow", offsets = {3, JUDGELINE_POS, FAST_SLOW_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = fs.timer, draw = function()
+						return main_state.option(fs.slow) and eliminateZeroNumber(fs.number)
 					end, dst = {
-						{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER + (-85), y = GEOMETRY.TRACER_Y, w = 34, h = 35, a = 255, acc = 2},
+						{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER + (-74), y = GEOMETRY.TRACER_Y, w = 148, h = 35, a = 255, acc = 2},
+						{time = 500}
+					}}
+				})
+			elseif isFastSlowThresholdDef() and isFastSlowRnL() then
+				append_all(skin.destination, {
+					{id = "fast", offsets = {3, JUDGELINE_POS, FAST_SLOW_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = fs.timer, draw = function()
+						return main_state.option(fs.fast) and eliminateZeroNumber(fs.number)
+					end, dst = {
+						{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER + (-GEOMETRY.LANE_DISTANCE), y = GEOMETRY.TRACER_Y, w = 148, h = 35, a = 255, acc = 2},
+						{time = 500}
+					}},
+					{id = "slow", offsets = {3, JUDGELINE_POS, FAST_SLOW_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = fs.timer, draw = function()
+						return main_state.option(fs.slow) and eliminateZeroNumber(fs.number)
+					end, dst = {
+						{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER + GEOMETRY.LANE_DISTANCE + (-148), y = GEOMETRY.TRACER_Y, w = 148, h = 35, a = 255, acc = 2},
+						{time = 500}
+					}}
+				})
+			elseif not isFastSlowThresholdDef() and isFastSlowCenter() then
+				append_all(skin.destination, {
+					{id = "fast", offsets = {3, JUDGELINE_POS, FAST_SLOW_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = fs.timer, draw = function()
+						return predicateFast(fs.number) and eliminateZeroNumber(fs.number)
+					end, dst = {
+						{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER + (-74), y = GEOMETRY.TRACER_Y, w = 148, h = 35, a = 255, acc = 2},
+						{time = 500}
+					}},
+					{id = "slow", offsets = {3, JUDGELINE_POS, FAST_SLOW_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = fs.timer, draw = function()
+						return predicateSlow(fs.number) and eliminateZeroNumber(fs.number)
+					end, dst = {
+						{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER + (-74), y = GEOMETRY.TRACER_Y, w = 148, h = 35, a = 255, acc = 2},
+						{time = 500}
+					}}
+				})
+			elseif not isFastSlowThresholdDef() and isFastSlowRnL() then
+				append_all(skin.destination, {
+					{id = "fast", offsets = {3, JUDGELINE_POS, FAST_SLOW_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = fs.timer, draw = function()
+						return predicateFast(fs.number) and eliminateZeroNumber(fs.number)
+					end, dst = {
+						{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER + (-GEOMETRY.LANE_DISTANCE), y = GEOMETRY.TRACER_Y, w = 148, h = 35, a = 255, acc = 2},
+						{time = 500}
+					}},
+					{id = "slow", offsets = {3, JUDGELINE_POS, FAST_SLOW_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = fs.timer, draw = function()
+						return predicateSlow(fs.number) and eliminateZeroNumber(fs.number)
+					end, dst = {
+						{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER + GEOMETRY.LANE_DISTANCE + (-148), y = GEOMETRY.TRACER_Y, w = 148, h = 35, a = 255, acc = 2},
+						{time = 500}
+					}}
+				})
+			end
+		else
+			table.insert(skin.source, {id = "fsms_num_src", path = "parts/fast_slow/number/*.png"})
+			if isFastSlowMSCenter() then
+				table.insert(skin.value, {id = "fsms-num", src = "fsms_num_src", x = 0, y = 0, w = 408, h = 70, divx = 12, divy = 2, digit = 4, ref = fs.number, align = 2})
+				if isFastSlowThresholdDef() then
+					table.insert(skin.destination,	{
+						id = "fsms-num", offsets = {3, JUDGELINE_POS, FAST_SLOW_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = fs.timer, draw = function()
+							return fs.notPerfect() and eliminateZeroNumber(fs.number)
+						end, dst = {
+							{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER + (-85), y = GEOMETRY.TRACER_Y, w = 34, h = 35, a = 255, acc = 2},
+							{time = 500}
+						}
+					})
+				elseif not isFastSlowThresholdDef() then
+					table.insert(skin.destination,	{
+						id = "fsms-num", offsets = {3, JUDGELINE_POS, FAST_SLOW_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = fs.timer, draw = function()
+							if eliminateZeroNumber(fs.number) then
+								return predicateFast(fs.number) or predicateSlow(fs.number)
+							end
+						end, dst = {
+							{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER + (-85), y = GEOMETRY.TRACER_Y, w = 34, h = 35, a = 255, acc = 2},
+							{time = 500}
+						}
+					})
+				end
+			elseif isFastSlowMSRnL() then
+				append_all(skin.value, {
+					{id = "fast-ms-num", src = "fsms_num_src", x = 0, y = 71, w = 408, h = 70, divx = 12, divy = 2, digit = 4, ref = fs.number, align = 1},
+					{id = "slow-ms-num", src = "fsms_num_src", x = 0, y = 142, w = 408, h = 70, divx = 12, divy = 2, digit = 4, ref = fs.number, align = 0}
+				})
+				if isFastSlowThresholdDef() then
+					append_all(skin.destination, {
+						{id = "fast-ms-num", offsets = {3, JUDGELINE_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = fs.timer, draw = function()
+							return fs.notPerfect() and eliminateZeroNumber(fs.number)
+						end, dst = {
+							{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER + (-GEOMETRY.LANE_DISTANCE), y = GEOMETRY.TRACER_Y, w = 34, h = 35, a = 255, acc = 2},
+							{time = 500}
+						}},
+						{id = "slow-ms-num", offsets = {3, JUDGELINE_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = fs.timer, draw = function()
+							return fs.notPerfect() and eliminateZeroNumber(fs.number)
+						end, dst = {
+							{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER  + GEOMETRY.LANE_DISTANCE + (-136), y = GEOMETRY.TRACER_Y, w = 34, h = 35, a = 255, acc = 2},
+							{time = 500}
+						}}
+					})
+				elseif not isFastSlowThresholdDef() then
+					append_all(skin.destination, {
+						{id = "fast-ms-num", offsets = {3, JUDGELINE_POS, FAST_SLOW_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = fs.timer, draw = function()
+							return predicateFast(fs.number) and eliminateZeroNumber(fs.number)
+						end, dst = {
+							{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER + (-GEOMETRY.LANE_DISTANCE), y = GEOMETRY.TRACER_Y, w = 34, h = 35, a = 255, acc = 2},
+							{time = 500}
+						}},
+						{id = "slow-ms-num", offsets = {3, JUDGELINE_POS, FAST_SLOW_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = fs.timer, draw = function()
+							return predicateSlow(fs.number) and eliminateZeroNumber(fs.number)
+						end, dst = {
+							{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER + GEOMETRY.LANE_DISTANCE + (-136), y = GEOMETRY.TRACER_Y, w = 34, h = 35, a = 255, acc = 2},
+							{time = 500}
+						}}
+					})
+				end
+			end
+		end
+
+		if extension.isFastSlowSplit() then
+			-- Shown on the scratch lane
+			local sc = extension.getFastSlowIds(true)
+			local note = is7key() and 8 or 6
+			local is_ms = isFastSlowMSCenter() or isFastSlowMSRnL()
+			local w = is_ms and 170 or 200
+			local lane_left = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS
+			local x = math.floor(GEOMETRY.PLAY_POS + notesInfo.notes_x[note] + (notesInfo.notes_w[note] - w) / 2)
+			x = math.max(lane_left, math.min(x, lane_left + GEOMETRY.LANE_W - w))
+
+			-- Same height as the keys, or one row above if something is shown next to the scratch lane
+			local y = GEOMETRY.TRACER_Y
+			local center_x = lane_left + GEOMETRY.LANE_CENTER
+			local overlaps_center = x < center_x + 85 and center_x - 85 < x + w
+			if isFastSlowRnL() or isFastSlowMSRnL() or isTarget2On() or overlaps_center then
+				y = y + 45
+			end
+
+			local function add(id, dst_w, draw)
+				table.insert(skin.destination, {
+					id = id, offsets = {3, JUDGELINE_POS, extension.FAST_SLOW_SCRATCH_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = sc.timer, draw = draw, dst = {
+						{time = 0, x = x, y = y, w = dst_w, h = 35, a = 255, acc = 2},
 						{time = 500}
 					}
 				})
 			end
-		elseif isFastSlowMSRnL() then
-			append_all(skin.value, {
-				{id = "fast-ms-num", src = "fsms_num_src", x = 0, y = 71, w = 408, h = 70, divx = 12, divy = 2, digit = 4, ref = 525, align = 1},
-				{id = "slow-ms-num", src = "fsms_num_src", x = 0, y = 142, w = 408, h = 70, divx = 12, divy = 2, digit = 4, ref = 525, align = 0}
-			})
-			if isFastSlowThresholdDef() then
-				append_all(skin.destination, {
-					{id = "fast-ms-num", offsets = {3, JUDGELINE_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = 46, draw = function()
-						return not main_state.option(241) and eliminateZeroNumber(525)
-					end, dst = {
-						{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER + (-GEOMETRY.LANE_DISTANCE), y = GEOMETRY.TRACER_Y, w = 34, h = 35, a = 255, acc = 2},
-						{time = 500}
-					}},
-					{id = "slow-ms-num", offsets = {3, JUDGELINE_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = 46, draw = function()
-						return not main_state.option(241) and eliminateZeroNumber(525)
-					end, dst = {
-						{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER  + GEOMETRY.LANE_DISTANCE + (-136), y = GEOMETRY.TRACER_Y, w = 34, h = 35, a = 255, acc = 2},
-						{time = 500}
-					}}
+			local function isFast()
+				if isFastSlowThresholdDef() then return main_state.option(sc.fast) end
+				return predicateFast(sc.number) and eliminateZeroNumber(sc.number)
+			end
+			local function isSlow()
+				if isFastSlowThresholdDef() then return main_state.option(sc.slow) end
+				return predicateSlow(sc.number) and eliminateZeroNumber(sc.number)
+			end
+
+			if is_ms then
+				table.insert(skin.value, {id = "fsms-num-sc", src = "fsms_num_src", x = 0, y = 0, w = 408, h = 70, divx = 12, divy = 2, digit = 4, ref = sc.number, align = 2})
+				add("fsms-num-sc", 34, function() return isFast() or isSlow() end)
+			else
+				-- beatoraja picks a random file if this item is not saved yet, so use the default explicitly
+				local is_saved = skin_config.file_path and skin_config.file_path["Fast/Slow: Scratch Character"]
+				table.insert(skin.source, {id = "fs_char_sc_src", path = "parts/fast_slow/character_scratch/" .. (is_saved and "*" or "S-Fast_Slow") .. ".png"})
+				append_all(skin.image, {
+					{id = "fast-sc", src = "fs_char_sc_src", x = 0, y = 0, w = w, h = 35},
+					{id = "slow-sc", src = "fs_char_sc_src", x = 0, y = 36, w = w, h = 35}
 				})
-			elseif not isFastSlowThresholdDef() then
-				append_all(skin.destination, {
-					{id = "fast-ms-num", offsets = {3, JUDGELINE_POS, FAST_SLOW_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = 46, draw = function()
-						return predicateFast() and eliminateZeroNumber(525)
-					end, dst = {
-						{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER + (-GEOMETRY.LANE_DISTANCE), y = GEOMETRY.TRACER_Y, w = 34, h = 35, a = 255, acc = 2},
-						{time = 500}
-					}},
-					{id = "slow-ms-num", offsets = {3, JUDGELINE_POS, FAST_SLOW_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = 46, draw = function()
-						return predicateSlow() and eliminateZeroNumber(525)
-					end, dst = {
-						{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER + GEOMETRY.LANE_DISTANCE + (-136), y = GEOMETRY.TRACER_Y, w = 34, h = 35, a = 255, acc = 2},
-						{time = 500}
-					}}
-				})
+				add("fast-sc", w, isFast)
+				add("slow-sc", w, isSlow)
 			end
 		end
 	end
@@ -3813,6 +4311,9 @@ local function main()
 -- ========================================================================================================================================================	
 
 	-- # other
+
+	extension.addKeyLog(skin, GEOMETRY, notesInfo)
+	extension.addPractice(skin, GEOMETRY.INFO_POS)
 
 	-- fade in
 	table.insert(skin.destination,
