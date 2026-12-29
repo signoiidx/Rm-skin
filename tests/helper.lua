@@ -1,5 +1,5 @@
 -- Shared by the tests. Loads the skin with a fake main_state.
-local M = {options = {}, numbers = {}, count = 0, failed = 0}
+local M = {options = {}, numbers = {}, events = {}, count = 0, failed = 0}
 
 M.THRESHOLD = "Fast/Slow Threshold : Custom Value (ms, +/- from Default)"
 M.SPLIT = "Fast/Slow Key & Scratch"
@@ -7,7 +7,7 @@ M.SPLIT = "Fast/Slow Key & Scratch"
 package.loaded.main_state = {
 	option = function(id) return M.options[id] or false end,
 	number = function(id) return M.numbers[id] or 0 end,
-	event_index = function() return 0 end,
+	event_index = function(id) return M.events[id] or 0 end,
 	float_number = function() return 0 end,
 	text = function() return "" end,
 	timer = function() return 0 end,
@@ -34,8 +34,9 @@ end
 
 -- selected : {[option name] = item name}, the first item is used for the others
 -- file_path : {[file item name] = file name}, only the items already saved by the user
+-- files : {[path with "*"] = path}, the files chosen by beatoraja
 -- number : skin_config.number, nil = older than beatoraja 0.9.0
-function M.skin(key, selected, number, file_path)
+function M.skin(key, selected, number, file_path, files)
 	local header = M.header(key)
 	local option = {}
 	for _, property in ipairs(header.property) do
@@ -44,7 +45,7 @@ function M.skin(key, selected, number, file_path)
 			option[property.name] = assert(M.find(property.item, selected[property.name]), selected[property.name]).op
 		end
 	end
-	skin_config = {option = option, offset = {}, number = number, file_path = file_path or {}, get_path = function(path) return path end}
+	skin_config = {option = option, offset = {}, number = number, file_path = file_path or {}, get_path = function(path) return files and files[path] or path end}
 	return load(key)
 end
 

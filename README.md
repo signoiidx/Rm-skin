@@ -8,6 +8,7 @@
 - **The Fast/Slow threshold** (the interval in milliseconds during which Fast/Slow is hidden) can be freely changed.
   - Set "Fast/Slow Threshold" to "Custom". On beatoraja 0.9.0 or later, change the value in the skin setting screen. On older versions, edit `customize/CUSTOMIZE.lua`.
 - **Fast/Slow of keys and scratch** can be shown separately on 5key / 7key (beatoraja 0.9.0 or later). Set "Fast/Slow Key & Scratch" to "Split". Move the scratch side with "F/S Scratch Position", and change its image ("S-FAST" / "S-SLOW") with "Fast/Slow: Scratch Character".
+- **Lane pattern of RANDOM** can be shown under "OPTION" (beatoraja 0.9.0 or later). Set "Random Pattern" to "On". The numbers are the original keys, in the order of the lanes, and their colors follow the selected note images ("#rrggbb" at the end of the file name). Nothing is shown for options without a fixed pattern, such as S-RANDOM. Move it with "Random Pattern Position".
 - In addition to **7-key**, **5-key** and **9-key** are supported.
 
 ## About Licenses

@@ -157,6 +157,9 @@ local extension = {}
 extension.FAST_SLOW_SPLIT_OFF = 			optionCount()
 extension.FAST_SLOW_SPLIT_ON = 				optionCount()
 extension.FAST_SLOW_SCRATCH_POS = 			offsetCount()
+extension.RANDOM_PATTERN_OFF = 				optionCount()
+extension.RANDOM_PATTERN_ON = 				optionCount()
+extension.RANDOM_PATTERN_POS = 				offsetCount()
 
 -- ========================================================================================================================================================
 
@@ -167,6 +170,7 @@ local original_offset = {
 	{name = "Combo Number Position", 			id = JUDGE_NUM_POS, 			x = true, 	y = true},
 	{name = "F/S Position", 					id = FAST_SLOW_POS, 			x = true, 	y = true},
 	{name = "F/S Scratch Position", 			id = extension.FAST_SLOW_SCRATCH_POS, x = true, y = true},
+	{name = "Random Pattern Position", 			id = extension.RANDOM_PATTERN_POS, x = true, y = true},
 	{name = "Target Position", 					id = TARGET_POS, 				x = true, 	y = true},
 	{name = "Target2 Position", 				id = TARGET2_POS, 				x = true, 	y = true},
 	{name = "Score Rate Position", 				id = SCORE_RATE_POS, 			x = true, 	y = true},
@@ -521,6 +525,10 @@ local original_property = {
 	{name = "Mascot Display", 							item = {
 		{name = "Stop", 								op = MASCOT_STOP},
 		{name = "Active", 								op = MASCOT_ACTIVE}
+	}},
+	{name = "Random Pattern",							item = {
+		{name = "Off", 									op = extension.RANDOM_PATTERN_OFF},
+		{name = "On (beatoraja 0.9.0+)", 				op = extension.RANDOM_PATTERN_ON}
 	}}
 }
 
@@ -1035,6 +1043,66 @@ local function isMascotStop() 			return skin_config.option["Mascot Display"] == 
 -- # main function
 
 -- skin_config.number exists only in beatoraja 0.9.0+, as the ids for key / scratch do
+-- Color of the selected note image, read from the end of its file name ("..._#f3f3f3.png")
+function extension.getNoteColor(skin, source_id, default)
+	local hex
+	for _, source in ipairs(skin.source) do
+		if source.id == source_id then
+			-- An unsaved item is chosen at random every time, so fix the file here to use the same one for the notes
+			local file = tostring(skin_config.get_path(source.path)):gsub("\\", "/"):match("(parts/notes/[^*]+)$")
+			if file then
+				source.path = file
+				hex = file:match("#(%x%x%x%x%x%x)%.%w+$")
+			end
+		end
+	end
+	hex = hex or default
+	return {tonumber(hex:sub(1, 2), 16), tonumber(hex:sub(3, 4), 16), tonumber(hex:sub(5, 6), 16)}
+end
+
+-- Shows which key of the original chart is on each lane, in the order of the lanes on the screen.
+-- event_index(450-458) : keys, 459 : scratch. They are 0 if there is no pattern to show (NORMAL, MIRROR, S-RANDOM..., or older than 0.9.0).
+function extension.addRandomPattern(skin, info_x)
+	if skin_config.option["Random Pattern"] ~= extension.RANDOM_PATTERN_ON then return end
+
+	local W = extension.getNoteColor(skin, "notes_wh_src", "f3f3f3")
+	local B = extension.getNoteColor(skin, "notes_bl_src", "35eaff")
+	local Y = extension.getNoteColor(skin, "notes_ye_src", "ffde35")
+	local S = extension.getNoteColor(skin, "notes_sc_src", "5def35")
+	local colors = {W, B, W, Y, W, B, W, S}
+	if is5key() then
+		colors = {W, B, Y, B, W, S}
+	elseif is9key() then
+		colors = {S, W, B, W, Y, W, B, W, S}
+	end
+	local lanes = #colors
+	local scratch = not is9key() and lanes or nil
+
+	local function getSource(lane)
+		if main_state.event_index(450) <= 0 then return 0 end
+		if lane ~= scratch then return main_state.event_index(450 + lane - 1) end
+		local source = main_state.event_index(459)
+		return source > 0 and source or scratch			-- 0 : the scratch is not shuffled
+	end
+
+	local cell = 16
+	local left = info_x + 407 + math.floor((146 - cell * lanes) / 2)
+	for lane = 1, lanes do
+		local column = lane
+		if scratch and isScratchLeft() then
+			column = lane == scratch and 1 or lane + 1
+		end
+		for source = 1, lanes do
+			local id = "random-pattern-" .. lane .. "-" .. source
+			local color = colors[source]
+			table.insert(skin.text, {id = id, font = 2, size = 28, align = 1, constantText = source == scratch and "S" or tostring(source)})
+			table.insert(skin.destination, {id = id, offset = extension.RANDOM_PATTERN_POS, draw = function() return getSource(lane) == source end, dst = {
+				{x = left + cell * (column - 1) + cell / 2, y = 148, w = cell, h = 28, r = color[1], g = color[2], b = color[3]}
+			}})
+		end
+	end
+end
+
 function extension.isFastSlowSplit()
 	return not is9key() and skin_config.number ~= nil and skin_config.option["Fast/Slow Key & Scratch"] == extension.FAST_SLOW_SPLIT_ON
 end
@@ -2498,6 +2566,7 @@ local function main()
 		end
 	end
 	table.insert(skin.destination, {id = "lane-op-tx", dst = {{x = GEOMETRY.INFO_POS + 407, y = 184, w = 146, h = 19}}})
+	extension.addRandomPattern(skin, GEOMETRY.INFO_POS)
 
 	-- Hi-Speed type
 	if isHiSpeedRelative() then
