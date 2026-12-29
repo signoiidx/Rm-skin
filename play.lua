@@ -167,6 +167,12 @@ extension.KEY_LOG_OFF = 					optionCount()
 extension.KEY_LOG_LANE_TOP = 				optionCount()
 extension.KEY_LOG_BGA = 					optionCount()
 extension.KEY_LOG_POS = 					offsetCount()
+extension.JUDGE_RULE_OFF = 					optionCount()
+extension.JUDGE_RULE_ON = 					optionCount()
+extension.JUDGE_RULE_POS = 					offsetCount()
+extension.MISSING_FILES_OFF = 				optionCount()
+extension.MISSING_FILES_ON = 				optionCount()
+extension.MISSING_FILES_POS = 				offsetCount()
 
 -- ========================================================================================================================================================
 
@@ -180,6 +186,8 @@ local original_offset = {
 	{name = "Random Pattern Position", 			id = extension.RANDOM_PATTERN_POS, x = true, y = true},
 	{name = "Best Record Position", 			id = extension.BEST_RECORD_POS, x = true, y = true},
 	{name = "Key Log Position", 				id = extension.KEY_LOG_POS, x = true, y = true},
+	{name = "Judge Rule Position", 				id = extension.JUDGE_RULE_POS, x = true, y = true},
+	{name = "Missing Files Warning Position", 	id = extension.MISSING_FILES_POS, x = true, y = true},
 	{name = "Target Position", 					id = TARGET_POS, 				x = true, 	y = true},
 	{name = "Target2 Position", 				id = TARGET2_POS, 				x = true, 	y = true},
 	{name = "Score Rate Position", 				id = SCORE_RATE_POS, 			x = true, 	y = true},
@@ -547,6 +555,14 @@ local original_property = {
 		{name = "Off", 									op = extension.KEY_LOG_OFF},
 		{name = "Lane Top (beatoraja 0.9.0+)", 			op = extension.KEY_LOG_LANE_TOP},
 		{name = "BGA (beatoraja 0.9.0+)", 				op = extension.KEY_LOG_BGA}
+	}},
+	{name = "Judge Rule",								item = {
+		{name = "Off", 									op = extension.JUDGE_RULE_OFF},
+		{name = "On (beatoraja 0.9.0+)", 				op = extension.JUDGE_RULE_ON}
+	}},
+	{name = "Missing Files Warning",					item = {
+		{name = "Off", 									op = extension.MISSING_FILES_OFF},
+		{name = "On (beatoraja 0.9.0+)", 				op = extension.MISSING_FILES_ON}
 	}}
 }
 
@@ -1165,6 +1181,50 @@ function extension.addBestRecord(skin, info_x)
 			return n and string.format("%d", n) or ""
 		end, {255, 255, 255}, function(n) return n ~= nil end)
 	end
+end
+
+-- Shows the name of the judge rule in use (beatoraja, Lunatic Rave 2, ...)
+function extension.addJudgeRule(skin, info_x)
+	if skin_config.option["Judge Rule"] ~= extension.JUDGE_RULE_ON or not skin_config.number then return end
+
+	local function getName() return main_state.text(1011) or "" end
+	local function draw() return getName() ~= "" end
+	append_all(skin.text, {
+		{id = "judge-rule-label", font = 2, size = 15, align = 1, constantText = "JUDGE RULE"},
+		{id = "judge-rule", font = 2, size = 22, align = 1, overflow = 1, value = getName}
+	})
+	append_all(skin.destination, {
+		{id = "judge-rule-label", offset = extension.JUDGE_RULE_POS, draw = draw, dst = {{x = info_x + 480, y = 122, w = 200, h = 15}}},
+		{id = "judge-rule", offset = extension.JUDGE_RULE_POS, draw = draw, dst = {{x = info_x + 480, y = 97, w = 200, h = 22}}}
+	})
+end
+
+-- Warns that sound / BGA files of the chart are missing, between the artist and the BGA.
+-- beatoraja checks the files in the background, so the values can change after the skin is loaded.
+function extension.addMissingFiles(skin, info_x)
+	if skin_config.option["Missing Files Warning"] ~= extension.MISSING_FILES_ON or not skin_config.number then return end
+
+	local function getRate(label, integer_id, decimal_id)
+		local integer, decimal = main_state.number(integer_id), main_state.number(decimal_id)
+		-- Negative = no value
+		if not integer or integer < 0 or not decimal or decimal < 0 then return nil end
+		return string.format("%s %d.%d%%", label, integer, decimal)
+	end
+	local is_left = isScratchRight()
+	table.insert(skin.text, {id = "missing-files", font = 2, size = 18, align = is_left and 0 or 2, overflow = 1, value = function()
+		local rates = {}
+		if main_state.option(1187) then table.insert(rates, getRate("SOUND", 355, 356)) end
+		if main_state.option(1188) then table.insert(rates, getRate("BGA", 357, 358)) end
+		local count = main_state.number(359)
+		local text = "FILES MISSING"
+		if count and count > 0 then
+			text = string.format(count == 1 and "%d FILE MISSING" or "%d FILES MISSING", count)
+		end
+		return #rates > 0 and text .. " (AVAILABLE: " .. table.concat(rates, ", ") .. ")" or text
+	end})
+	table.insert(skin.destination, {id = "missing-files", offset = extension.MISSING_FILES_POS, draw = function() return main_state.option(1186) end, dst = {
+		{x = info_x + (is_left and 8 or 608), y = 937, w = 600, h = 18, r = 255, g = 110, b = 80}
+	}})
 end
 
 -- Shows the presses and Fast/Slow of each lane. Fast/Slow do not include PGREAT.
@@ -2711,6 +2771,8 @@ local function main()
 	table.insert(skin.destination, {id = "lane-op-tx", dst = {{x = GEOMETRY.INFO_POS + 407, y = 184, w = 146, h = 19}}})
 	extension.addRandomPattern(skin, GEOMETRY.INFO_POS)
 	extension.addBestRecord(skin, GEOMETRY.INFO_POS)
+	extension.addJudgeRule(skin, GEOMETRY.INFO_POS)
+	extension.addMissingFiles(skin, GEOMETRY.INFO_POS)
 
 	-- Hi-Speed type
 	if isHiSpeedRelative() then
