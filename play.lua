@@ -399,6 +399,7 @@ local original_filepath = {
 	{name = "Bomb", 											path = "parts/!_bomb/*.png", 						def = "!_x150%_White_clear_ring_SCUROed"},
 	{name = "Lane Cover", 										path = "parts/lanecover/*.png", 					def = "WaterColor_LightBlue"},
 	{name = "Fast/Slow: Character", 							path = "parts/fast_slow/character/*.png", 			def = "Fast_Slow"},
+	{name = "Fast/Slow: Scratch Character", 					path = "parts/fast_slow/character_scratch/*.png", 	def = "S-Fast_Slow"},
 	{name = "Fast/Slow: Number", 								path = "parts/fast_slow/number/*.png", 				def = "Default"},
 	{name = "Mybest Number", 									path = "parts/scorenum/mybest/*.png", 				def = "Default"},
 	{name = "Target Number", 									path = "parts/scorenum/target/*.png", 				def = "Default"}
@@ -808,6 +809,8 @@ local function processHeader(type)
 			-- 2 : filepath -> Image
 			do
 				exclude_names = {
+					"Fast/Slow: Scratch Character",
+
 					-- Notes : 7key
 					"Temeplate_7key : White-Notes",
 					"Temeplate_7key : White-Long-Start",
@@ -3211,7 +3214,7 @@ local function main()
 			local sc = extension.getFastSlowIds(true)
 			local note = is7key() and 8 or 6
 			local is_ms = isFastSlowMSCenter() or isFastSlowMSRnL()
-			local w = is_ms and 170 or 148
+			local w = is_ms and 170 or 200
 			local lane_left = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS
 			local x = math.floor(GEOMETRY.PLAY_POS + notesInfo.notes_x[note] + (notesInfo.notes_w[note] - w) / 2)
 			x = math.max(lane_left, math.min(x, lane_left + GEOMETRY.LANE_W - w))
@@ -3245,8 +3248,13 @@ local function main()
 				table.insert(skin.value, {id = "fsms-num-sc", src = "fsms_num_src", x = 0, y = 0, w = 408, h = 70, divx = 12, divy = 2, digit = 4, ref = sc.number, align = 2})
 				add("fsms-num-sc", 34, function() return isFast() or isSlow() end)
 			else
-				add("fast", 148, isFast)
-				add("slow", 148, isSlow)
+				table.insert(skin.source, {id = "fs_char_sc_src", path = "parts/fast_slow/character_scratch/*.png"})
+				append_all(skin.image, {
+					{id = "fast-sc", src = "fs_char_sc_src", x = 0, y = 0, w = w, h = 35},
+					{id = "slow-sc", src = "fs_char_sc_src", x = 0, y = 36, w = w, h = 35}
+				})
+				add("fast-sc", w, isFast)
+				add("slow-sc", w, isSlow)
 			end
 		end
 	end

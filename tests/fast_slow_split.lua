@@ -2,7 +2,7 @@
 -- Run from the skin directory: lua tests/fast_slow_split.lua
 local t = dofile("tests/helper.lua")
 local SPLIT_ON = "Split (beatoraja 0.9.0+)"
-local ids = {["fast"] = true, ["slow"] = true, ["fsms-num"] = true, ["fast-ms-num"] = true, ["slow-ms-num"] = true, ["fsms-num-sc"] = true}
+local ids = {["fast"] = true, ["slow"] = true, ["fsms-num"] = true, ["fast-ms-num"] = true, ["slow-ms-num"] = true, ["fast-sc"] = true, ["slow-sc"] = true, ["fsms-num-sc"] = true}
 
 -- Is anything for fast / slow drawn with the timer?
 local function shown(skin, timer)
@@ -26,9 +26,11 @@ end
 
 -- 9key has no scratch
 t.check("9key option", t.find(t.header(9).property, t.SPLIT), nil)
+t.check("9key image", t.find(t.header(9).filepath, "Fast/Slow: Scratch Character"), nil)
 t.check("9key offset", t.find(t.header(9).offset, "F/S Scratch Position"), nil)
 
 for _, key in ipairs({5, 7}) do
+	t.check(key .. "key image", t.find(t.header(key).filepath, "Fast/Slow: Scratch Character").def, "S-Fast_Slow")
 	t.check(key .. "key offset", t.find(t.header(key).offset, "F/S Scratch Position") ~= nil, true)
 	for _, layout in ipairs(t.find(t.header(key).property, "Fast/Slow Type").item) do
 		for _, threshold in ipairs({"Default", "Custom"}) do
@@ -41,6 +43,13 @@ for _, key in ipairs({5, 7}) do
 
 			local skin = t.skin(key, selected, {[t.THRESHOLD] = -3})
 			t.check(label .. " shared timer", count(skin, 46), 0)
+			for _, dst in ipairs(skin.destination) do
+				if dst.id == "fast" or dst.id == "slow" then
+					t.check(label .. " key image", dst.timer, 240)
+				elseif dst.id == "fast-sc" or dst.id == "slow-sc" then
+					t.check(label .. " scratch image", dst.timer, 243)
+				end
+			end
 			for _, value in ipairs(skin.value) do
 				if value.id == "fsms-num-sc" then
 					t.check(label .. " scratch ref", value.ref, 531)

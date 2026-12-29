@@ -450,6 +450,7 @@ Update History
 
 	- Added a numeric option for the "Custom" Fast/Slow threshold (beatoraja 0.9.0 or later)
 	- Added an option to show Fast/Slow of keys and scratch separately on 5key / 7key (beatoraja 0.9.0 or later)
+	- Added images for Fast/Slow of the scratch ("S-FAST" / "S-SLOW")
 	- Fixed default file names of "Temeplate_9key : White-Notes" and "Type A_B : Judge & Combo Number"
 	- Update readme.txt
 
