@@ -7,6 +7,7 @@
 - **The size and color scheme of the bombs** can be freely changed.
 - **The Fast/Slow threshold** (the interval in milliseconds during which Fast/Slow is hidden) can be freely changed.
   - Set "Fast/Slow Threshold" to "Custom". On beatoraja 0.9.0 or later, change the value in the skin setting screen. On older versions, edit `customize/CUSTOMIZE.lua`.
+- **Fast/Slow of keys and scratch** can be shown separately on 5key / 7key (beatoraja 0.9.0 or later). Set "Fast/Slow Key & Scratch" to "Split". Move the scratch side with "F/S Scratch Position".
 - In addition to **7-key**, **5-key** and **9-key** are supported.
 
 ## About Licenses

@@ -149,12 +149,24 @@ local GAUGE_TRANSPARENCY = 					offsetCount()
 
 -- ========================================================================================================================================================	
 
+-- Additions for beatoraja 0.9.0+
+-- Keep them in this one table: luaj counts file-level locals toward the limit of 200 local variables in main(), and there is no room left.
+local extension = {}
+
+-- Add new ids at the end, so that the ids in saved settings do not change
+extension.FAST_SLOW_SPLIT_OFF = 			optionCount()
+extension.FAST_SLOW_SPLIT_ON = 				optionCount()
+extension.FAST_SLOW_SCRATCH_POS = 			offsetCount()
+
+-- ========================================================================================================================================================
+
 -- # offset, filepath, property
 
 local original_offset = {
 	{name = "Judge Position", 					id = JUDGE_POS, 				x = true, 	y = true},
 	{name = "Combo Number Position", 			id = JUDGE_NUM_POS, 			x = true, 	y = true},
 	{name = "F/S Position", 					id = FAST_SLOW_POS, 			x = true, 	y = true},
+	{name = "F/S Scratch Position", 			id = extension.FAST_SLOW_SCRATCH_POS, x = true, y = true},
 	{name = "Target Position", 					id = TARGET_POS, 				x = true, 	y = true},
 	{name = "Target2 Position", 				id = TARGET2_POS, 				x = true, 	y = true},
 	{name = "Score Rate Position", 				id = SCORE_RATE_POS, 			x = true, 	y = true},
@@ -485,6 +497,10 @@ local original_property = {
 		{name = "Default", 								op = FAST_SLOW_THRESHOLD_DEFAULT},
 		{name = "Custom", 								op = FAST_SLOW_THRESHOLD_CUSTOM}
 	}},
+	{name = "Fast/Slow Key & Scratch",					item = {
+		{name = "Together", 							op = extension.FAST_SLOW_SPLIT_OFF},
+		{name = "Split (beatoraja 0.9.0+)", 			op = extension.FAST_SLOW_SPLIT_ON}
+	}},
 	{name = "Gauge Display",							item = {
 		{name = "Default", 								op = GAUGE_DISPLAY_DEFAULT},
 		{name = "Static", 								op = GAUGE_DISPLAY_STATIC}
@@ -548,10 +564,6 @@ local function createTable(original_table, exclude_names, category_name)
     end
     return t, c
 end
-
--- Additions for beatoraja 0.9.0+
--- Keep them in this one table: luaj counts file-level locals toward the limit of 200 local variables in main(), and there is no room left.
-local extension = {}
 
 -- Numeric options. Older versions ignore them.
 extension.FAST_SLOW_THRESHOLD = "Fast/Slow Threshold : Custom Value (ms, +/- from Default)"
@@ -789,7 +801,7 @@ local function processHeader(type)
 
 			-- 1 : property -> Option
 			do
-				exclude_names = {"Lane Center", "Notes 5Key Align"}
+				exclude_names = {"Lane Center", "Notes 5Key Align", "Fast/Slow Key & Scratch"}
 				h.property, c.property = createTable(original_property, exclude_names, "Option")
 			end
 
@@ -905,6 +917,7 @@ local function processHeader(type)
 			end
 
 			-- 3 : offset -> Offset
+			exclude_names = {"F/S Scratch Position"}
 			h.offset, c.offset = createTable(original_offset, exclude_names, "Offset")
 
 		end
@@ -1017,6 +1030,27 @@ local function isMascotStop() 			return skin_config.option["Mascot Display"] == 
 -- ========================================================================================================================================================	
 
 -- # main function
+
+-- skin_config.number exists only in beatoraja 0.9.0+, as the ids for key / scratch do
+function extension.isFastSlowSplit()
+	return not is9key() and skin_config.number ~= nil and skin_config.option["Fast/Slow Key & Scratch"] == extension.FAST_SLOW_SPLIT_ON
+end
+
+function extension.getFastSlowIds(is_scratch)
+	local ids
+	if not extension.isFastSlowSplit() then
+		ids = {fast = 1242, slow = 1243, number = 525, timer = 46}
+		ids.notPerfect = function() return not main_state.option(241) end
+		return ids
+	elseif is_scratch then
+		ids = {fast = 1246, slow = 1247, number = 531, timer = 243}
+	else
+		ids = {fast = 1244, slow = 1245, number = 528, timer = 240}
+	end
+	-- fast / slow are false on PGREAT
+	ids.notPerfect = function() return main_state.option(ids.fast) or main_state.option(ids.slow) end
+	return ids
+end
 
 local function main()
 
@@ -1426,16 +1460,16 @@ local function main()
 		end
 	end
 
-	local function predicateFast()
-		if main_state.number(525) >= FS_THRESHOLD and main_state.number(525) >= 0 then
+	local function predicateFast(number)
+		if main_state.number(number) >= FS_THRESHOLD and main_state.number(number) >= 0 then
 			return true
 		else
 			return false
 		end
 	end
 
-	local function predicateSlow()
-		if main_state.number(525) <= -FS_THRESHOLD and main_state.number(525) <= 0 then
+	local function predicateSlow(number)
+		if main_state.number(number) <= -FS_THRESHOLD and main_state.number(number) <= 0 then
 			return true
 		else
 			return false
@@ -3039,133 +3073,172 @@ local function main()
 	table.insert(skin.destination,{id = "judge"})
 
 	-- fast/slow
-	if not isFastSlowMSCenter() and not isFastSlowMSRnL() then
-		table.insert(skin.source, {id = "fs_char_src", 	path = "parts/fast_slow/character/*.png"})
-		append_all(skin.image, {
-			{id = "fast", src = "fs_char_src", x = 0, y = 0, w = 148, h = 35},
-			{id = "slow", src = "fs_char_src", x = 0, y = 36, w = 148, h = 35}
-		})
-		if isFastSlowThresholdDef() and isFastSlowCenter() then
-			append_all(skin.destination, {
-				{id = "fast", offsets = {3, JUDGELINE_POS, FAST_SLOW_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = 46, draw = function()
-					return main_state.option(1242) and eliminateZeroNumber(525)
-				end, dst = {
-					{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER + (-74), y = GEOMETRY.TRACER_Y, w = 148, h = 35, a = 255, acc = 2},
-					{time = 500}
-				}},
-				{id = "slow", offsets = {3, JUDGELINE_POS, FAST_SLOW_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = 46, draw = function()
-					return main_state.option(1243) and eliminateZeroNumber(525)
-				end, dst = {
-					{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER + (-74), y = GEOMETRY.TRACER_Y, w = 148, h = 35, a = 255, acc = 2},
-					{time = 500}
-				}}
+	do
+		local fs = extension.getFastSlowIds(false)
+		if not isFastSlowMSCenter() and not isFastSlowMSRnL() then
+			table.insert(skin.source, {id = "fs_char_src", 	path = "parts/fast_slow/character/*.png"})
+			append_all(skin.image, {
+				{id = "fast", src = "fs_char_src", x = 0, y = 0, w = 148, h = 35},
+				{id = "slow", src = "fs_char_src", x = 0, y = 36, w = 148, h = 35}
 			})
-		elseif isFastSlowThresholdDef() and isFastSlowRnL() then
-			append_all(skin.destination, {
-				{id = "fast", offsets = {3, JUDGELINE_POS, FAST_SLOW_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = 46, draw = function()
-					return main_state.option(1242) and eliminateZeroNumber(525)
-				end, dst = {
-					{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER + (-GEOMETRY.LANE_DISTANCE), y = GEOMETRY.TRACER_Y, w = 148, h = 35, a = 255, acc = 2},
-					{time = 500}
-				}},
-				{id = "slow", offsets = {3, JUDGELINE_POS, FAST_SLOW_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = 46, draw = function()
-					return main_state.option(1243) and eliminateZeroNumber(525)
-				end, dst = {
-					{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER + GEOMETRY.LANE_DISTANCE + (-148), y = GEOMETRY.TRACER_Y, w = 148, h = 35, a = 255, acc = 2},
-					{time = 500}
-				}}
-			})
-		elseif not isFastSlowThresholdDef() and isFastSlowCenter() then
-			append_all(skin.destination, {
-				{id = "fast", offsets = {3, JUDGELINE_POS, FAST_SLOW_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = 46, draw = function()
-					return predicateFast() and eliminateZeroNumber(525)
-				end, dst = {
-					{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER + (-74), y = GEOMETRY.TRACER_Y, w = 148, h = 35, a = 255, acc = 2},
-					{time = 500}
-				}},
-				{id = "slow", offsets = {3, JUDGELINE_POS, FAST_SLOW_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = 46, draw = function()
-					return predicateSlow() and eliminateZeroNumber(525)
-				end, dst = {
-					{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER + (-74), y = GEOMETRY.TRACER_Y, w = 148, h = 35, a = 255, acc = 2},
-					{time = 500}
-				}}
-			})
-		elseif not isFastSlowThresholdDef() and isFastSlowRnL() then
-			append_all(skin.destination, {
-				{id = "fast", offsets = {3, JUDGELINE_POS, FAST_SLOW_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = 46, draw = function()
-					return predicateFast() and eliminateZeroNumber(525)
-				end, dst = {
-					{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER + (-GEOMETRY.LANE_DISTANCE), y = GEOMETRY.TRACER_Y, w = 148, h = 35, a = 255, acc = 2},
-					{time = 500}
-				}},
-				{id = "slow", offsets = {3, JUDGELINE_POS, FAST_SLOW_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = 46, draw = function()
-					return predicateSlow() and eliminateZeroNumber(525)
-				end, dst = {
-					{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER + GEOMETRY.LANE_DISTANCE + (-148), y = GEOMETRY.TRACER_Y, w = 148, h = 35, a = 255, acc = 2},
-					{time = 500}
-				}}
-			})
-		end
-	else
-		table.insert(skin.source, {id = "fsms_num_src", path = "parts/fast_slow/number/*.png"})
-		if isFastSlowMSCenter() then
-			table.insert(skin.value, {id = "fsms-num", src = "fsms_num_src", x = 0, y = 0, w = 408, h = 70, divx = 12, divy = 2, digit = 4, ref = 525, align = 2})
-			if isFastSlowThresholdDef() then
-				table.insert(skin.destination,	{
-					id = "fsms-num", offsets = {3, JUDGELINE_POS, FAST_SLOW_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = 46, draw = function()
-						return not main_state.option(241) and eliminateZeroNumber(525)
+			if isFastSlowThresholdDef() and isFastSlowCenter() then
+				append_all(skin.destination, {
+					{id = "fast", offsets = {3, JUDGELINE_POS, FAST_SLOW_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = fs.timer, draw = function()
+						return main_state.option(fs.fast) and eliminateZeroNumber(fs.number)
 					end, dst = {
-						{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER + (-85), y = GEOMETRY.TRACER_Y, w = 34, h = 35, a = 255, acc = 2},
+						{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER + (-74), y = GEOMETRY.TRACER_Y, w = 148, h = 35, a = 255, acc = 2},
 						{time = 500}
-					}
-				})
-			elseif not isFastSlowThresholdDef() then
-				table.insert(skin.destination,	{
-					id = "fsms-num", offsets = {3, JUDGELINE_POS, FAST_SLOW_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = 46, draw = function()
-						if eliminateZeroNumber(525) then
-							return predicateFast() or predicateSlow()
-						end
+					}},
+					{id = "slow", offsets = {3, JUDGELINE_POS, FAST_SLOW_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = fs.timer, draw = function()
+						return main_state.option(fs.slow) and eliminateZeroNumber(fs.number)
 					end, dst = {
-						{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER + (-85), y = GEOMETRY.TRACER_Y, w = 34, h = 35, a = 255, acc = 2},
+						{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER + (-74), y = GEOMETRY.TRACER_Y, w = 148, h = 35, a = 255, acc = 2},
+						{time = 500}
+					}}
+				})
+			elseif isFastSlowThresholdDef() and isFastSlowRnL() then
+				append_all(skin.destination, {
+					{id = "fast", offsets = {3, JUDGELINE_POS, FAST_SLOW_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = fs.timer, draw = function()
+						return main_state.option(fs.fast) and eliminateZeroNumber(fs.number)
+					end, dst = {
+						{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER + (-GEOMETRY.LANE_DISTANCE), y = GEOMETRY.TRACER_Y, w = 148, h = 35, a = 255, acc = 2},
+						{time = 500}
+					}},
+					{id = "slow", offsets = {3, JUDGELINE_POS, FAST_SLOW_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = fs.timer, draw = function()
+						return main_state.option(fs.slow) and eliminateZeroNumber(fs.number)
+					end, dst = {
+						{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER + GEOMETRY.LANE_DISTANCE + (-148), y = GEOMETRY.TRACER_Y, w = 148, h = 35, a = 255, acc = 2},
+						{time = 500}
+					}}
+				})
+			elseif not isFastSlowThresholdDef() and isFastSlowCenter() then
+				append_all(skin.destination, {
+					{id = "fast", offsets = {3, JUDGELINE_POS, FAST_SLOW_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = fs.timer, draw = function()
+						return predicateFast(fs.number) and eliminateZeroNumber(fs.number)
+					end, dst = {
+						{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER + (-74), y = GEOMETRY.TRACER_Y, w = 148, h = 35, a = 255, acc = 2},
+						{time = 500}
+					}},
+					{id = "slow", offsets = {3, JUDGELINE_POS, FAST_SLOW_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = fs.timer, draw = function()
+						return predicateSlow(fs.number) and eliminateZeroNumber(fs.number)
+					end, dst = {
+						{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER + (-74), y = GEOMETRY.TRACER_Y, w = 148, h = 35, a = 255, acc = 2},
+						{time = 500}
+					}}
+				})
+			elseif not isFastSlowThresholdDef() and isFastSlowRnL() then
+				append_all(skin.destination, {
+					{id = "fast", offsets = {3, JUDGELINE_POS, FAST_SLOW_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = fs.timer, draw = function()
+						return predicateFast(fs.number) and eliminateZeroNumber(fs.number)
+					end, dst = {
+						{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER + (-GEOMETRY.LANE_DISTANCE), y = GEOMETRY.TRACER_Y, w = 148, h = 35, a = 255, acc = 2},
+						{time = 500}
+					}},
+					{id = "slow", offsets = {3, JUDGELINE_POS, FAST_SLOW_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = fs.timer, draw = function()
+						return predicateSlow(fs.number) and eliminateZeroNumber(fs.number)
+					end, dst = {
+						{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER + GEOMETRY.LANE_DISTANCE + (-148), y = GEOMETRY.TRACER_Y, w = 148, h = 35, a = 255, acc = 2},
+						{time = 500}
+					}}
+				})
+			end
+		else
+			table.insert(skin.source, {id = "fsms_num_src", path = "parts/fast_slow/number/*.png"})
+			if isFastSlowMSCenter() then
+				table.insert(skin.value, {id = "fsms-num", src = "fsms_num_src", x = 0, y = 0, w = 408, h = 70, divx = 12, divy = 2, digit = 4, ref = fs.number, align = 2})
+				if isFastSlowThresholdDef() then
+					table.insert(skin.destination,	{
+						id = "fsms-num", offsets = {3, JUDGELINE_POS, FAST_SLOW_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = fs.timer, draw = function()
+							return fs.notPerfect() and eliminateZeroNumber(fs.number)
+						end, dst = {
+							{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER + (-85), y = GEOMETRY.TRACER_Y, w = 34, h = 35, a = 255, acc = 2},
+							{time = 500}
+						}
+					})
+				elseif not isFastSlowThresholdDef() then
+					table.insert(skin.destination,	{
+						id = "fsms-num", offsets = {3, JUDGELINE_POS, FAST_SLOW_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = fs.timer, draw = function()
+							if eliminateZeroNumber(fs.number) then
+								return predicateFast(fs.number) or predicateSlow(fs.number)
+							end
+						end, dst = {
+							{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER + (-85), y = GEOMETRY.TRACER_Y, w = 34, h = 35, a = 255, acc = 2},
+							{time = 500}
+						}
+					})
+				end
+			elseif isFastSlowMSRnL() then
+				append_all(skin.value, {
+					{id = "fast-ms-num", src = "fsms_num_src", x = 0, y = 71, w = 408, h = 70, divx = 12, divy = 2, digit = 4, ref = fs.number, align = 1},
+					{id = "slow-ms-num", src = "fsms_num_src", x = 0, y = 142, w = 408, h = 70, divx = 12, divy = 2, digit = 4, ref = fs.number, align = 0}
+				})
+				if isFastSlowThresholdDef() then
+					append_all(skin.destination, {
+						{id = "fast-ms-num", offsets = {3, JUDGELINE_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = fs.timer, draw = function()
+							return fs.notPerfect() and eliminateZeroNumber(fs.number)
+						end, dst = {
+							{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER + (-GEOMETRY.LANE_DISTANCE), y = GEOMETRY.TRACER_Y, w = 34, h = 35, a = 255, acc = 2},
+							{time = 500}
+						}},
+						{id = "slow-ms-num", offsets = {3, JUDGELINE_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = fs.timer, draw = function()
+							return fs.notPerfect() and eliminateZeroNumber(fs.number)
+						end, dst = {
+							{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER  + GEOMETRY.LANE_DISTANCE + (-136), y = GEOMETRY.TRACER_Y, w = 34, h = 35, a = 255, acc = 2},
+							{time = 500}
+						}}
+					})
+				elseif not isFastSlowThresholdDef() then
+					append_all(skin.destination, {
+						{id = "fast-ms-num", offsets = {3, JUDGELINE_POS, FAST_SLOW_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = fs.timer, draw = function()
+							return predicateFast(fs.number) and eliminateZeroNumber(fs.number)
+						end, dst = {
+							{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER + (-GEOMETRY.LANE_DISTANCE), y = GEOMETRY.TRACER_Y, w = 34, h = 35, a = 255, acc = 2},
+							{time = 500}
+						}},
+						{id = "slow-ms-num", offsets = {3, JUDGELINE_POS, FAST_SLOW_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = fs.timer, draw = function()
+							return predicateSlow(fs.number) and eliminateZeroNumber(fs.number)
+						end, dst = {
+							{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER + GEOMETRY.LANE_DISTANCE + (-136), y = GEOMETRY.TRACER_Y, w = 34, h = 35, a = 255, acc = 2},
+							{time = 500}
+						}}
+					})
+				end
+			end
+		end
+
+		if extension.isFastSlowSplit() then
+			-- Shown on the scratch lane, one row above the other displays
+			local sc = extension.getFastSlowIds(true)
+			local note = is7key() and 8 or 6
+			local is_ms = isFastSlowMSCenter() or isFastSlowMSRnL()
+			local w = is_ms and 170 or 148
+			local lane_left = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS
+			local x = math.floor(GEOMETRY.PLAY_POS + notesInfo.notes_x[note] + (notesInfo.notes_w[note] - w) / 2)
+			x = math.max(lane_left, math.min(x, lane_left + GEOMETRY.LANE_W - w))
+
+			local function add(id, dst_w, draw)
+				table.insert(skin.destination, {
+					id = id, offsets = {3, JUDGELINE_POS, extension.FAST_SLOW_SCRATCH_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = sc.timer, draw = draw, dst = {
+						{time = 0, x = x, y = GEOMETRY.TRACER_Y + 45, w = dst_w, h = 35, a = 255, acc = 2},
 						{time = 500}
 					}
 				})
 			end
-		elseif isFastSlowMSRnL() then
-			append_all(skin.value, {
-				{id = "fast-ms-num", src = "fsms_num_src", x = 0, y = 71, w = 408, h = 70, divx = 12, divy = 2, digit = 4, ref = 525, align = 1},
-				{id = "slow-ms-num", src = "fsms_num_src", x = 0, y = 142, w = 408, h = 70, divx = 12, divy = 2, digit = 4, ref = 525, align = 0}
-			})
-			if isFastSlowThresholdDef() then
-				append_all(skin.destination, {
-					{id = "fast-ms-num", offsets = {3, JUDGELINE_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = 46, draw = function()
-						return not main_state.option(241) and eliminateZeroNumber(525)
-					end, dst = {
-						{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER + (-GEOMETRY.LANE_DISTANCE), y = GEOMETRY.TRACER_Y, w = 34, h = 35, a = 255, acc = 2},
-						{time = 500}
-					}},
-					{id = "slow-ms-num", offsets = {3, JUDGELINE_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = 46, draw = function()
-						return not main_state.option(241) and eliminateZeroNumber(525)
-					end, dst = {
-						{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER  + GEOMETRY.LANE_DISTANCE + (-136), y = GEOMETRY.TRACER_Y, w = 34, h = 35, a = 255, acc = 2},
-						{time = 500}
-					}}
-				})
-			elseif not isFastSlowThresholdDef() then
-				append_all(skin.destination, {
-					{id = "fast-ms-num", offsets = {3, JUDGELINE_POS, FAST_SLOW_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = 46, draw = function()
-						return predicateFast() and eliminateZeroNumber(525)
-					end, dst = {
-						{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER + (-GEOMETRY.LANE_DISTANCE), y = GEOMETRY.TRACER_Y, w = 34, h = 35, a = 255, acc = 2},
-						{time = 500}
-					}},
-					{id = "slow-ms-num", offsets = {3, JUDGELINE_POS, FAST_SLOW_POS, FAST_SLOW_TRANSPARENCY}, loop = -1, timer = 46, draw = function()
-						return predicateSlow() and eliminateZeroNumber(525)
-					end, dst = {
-						{time = 0, x = GEOMETRY.LANE_X + GEOMETRY.PLAY_POS + GEOMETRY.LANE_CENTER + GEOMETRY.LANE_DISTANCE + (-136), y = GEOMETRY.TRACER_Y, w = 34, h = 35, a = 255, acc = 2},
-						{time = 500}
-					}}
-				})
+			local function isFast()
+				if isFastSlowThresholdDef() then return main_state.option(sc.fast) end
+				return predicateFast(sc.number) and eliminateZeroNumber(sc.number)
+			end
+			local function isSlow()
+				if isFastSlowThresholdDef() then return main_state.option(sc.slow) end
+				return predicateSlow(sc.number) and eliminateZeroNumber(sc.number)
+			end
+
+			if is_ms then
+				table.insert(skin.value, {id = "fsms-num-sc", src = "fsms_num_src", x = 0, y = 0, w = 408, h = 70, divx = 12, divy = 2, digit = 4, ref = sc.number, align = 2})
+				add("fsms-num-sc", 34, function() return isFast() or isSlow() end)
+			else
+				add("fast", 148, isFast)
+				add("slow", 148, isSlow)
 			end
 		end
 	end
