@@ -458,5 +458,6 @@ Update History
 	- Added the practice setting screen of Rm-skin (beatoraja 0.8.9 or later)
 	- Characters that the fonts of the skin do not have are shown with VL Gothic of beatoraja (beatoraja 0.8.9 or later)
 	- Fixed default file names of "Temeplate_9key : White-Notes" and "Type A_B : Judge & Combo Number"
+	- The Fast/Slow threshold follows the judge rule in use: Lunatic Rave 2, Pulsus and Angolmois (beatoraja 0.9.0 or later)
 	- Update readme.txt
 
