@@ -446,3 +446,8 @@ Update History
 
 	- Fixed a bug that caused a significant drop in FPS when “Static” was selected for the “Gauge Display” option.
 
+12292026
+
+	- Fixed default file names of "Temeplate_9key : White-Notes" and "Type A_B : Judge & Combo Number"
+	- Update readme.txt
+

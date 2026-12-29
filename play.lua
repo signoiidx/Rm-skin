@@ -278,7 +278,7 @@ local original_filepath = {
 	{name = "Temeplate_5key : Enlarge : Scratch-Mine", 			path = "parts/notes/5keyL/4-6_scratch_mine/*.png", 	def = "Off"},
 
 	-- Notes : 9key
-	{name = "Temeplate_9key : White-Notes", 					path = "parts/notes/9key/1-1_white/*.png", 			def = "White_#Bordered#f3f3f3"},
+	{name = "Temeplate_9key : White-Notes", 					path = "parts/notes/9key/1-1_white/*.png", 			def = "White_#Bordered_#f3f3f3"},
 	{name = "Temeplate_9key : White-Long-Start", 				path = "parts/notes/9key/1-2_white_lnSt/*.png", 	def = "White_#Partition_#f3f3f3"},
 	{name = "Temeplate_9key : White-Long-End", 					path = "parts/notes/9key/1-3_white_lnEn/*.png", 	def = "Off"},
 	{name = "Temeplate_9key : White-Long-Body", 				path = "parts/notes/9key/1-4_white_lnBo/*.png", 	def = "White_#Partition_#f3f3f3"},
@@ -365,7 +365,7 @@ local original_filepath = {
 	{name = "Custom : Yellow-Keybeam", 							path = "parts/keybeam/custom/3_yellow/*.png", 		def = "Blue"},
 	{name = "Custom : Scratch-Keybeam", 						path = "parts/keybeam/custom/4_scratch/*.png", 		def = "Blue"},
 
-	{name = "Type A_B : Judge & Combo Number", 					path = "parts/judge/type_ab/*.png", 				def = "Default_#ColorScheme_TypeA"},
+	{name = "Type A_B : Judge & Combo Number", 					path = "parts/judge/type_ab/*.png", 				def = "Default_#ColorType_A"},
 
 	{name = "Type B_C_D : Combo Number & Score Rate", 			path = "parts/judgenum/*.png", 						def = "Default_Rounded"},
 
