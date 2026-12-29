@@ -160,6 +160,9 @@ extension.FAST_SLOW_SCRATCH_POS = 			offsetCount()
 extension.RANDOM_PATTERN_OFF = 				optionCount()
 extension.RANDOM_PATTERN_ON = 				optionCount()
 extension.RANDOM_PATTERN_POS = 				offsetCount()
+extension.BEST_RECORD_OFF = 				optionCount()
+extension.BEST_RECORD_ON = 					optionCount()
+extension.BEST_RECORD_POS = 				offsetCount()
 
 -- ========================================================================================================================================================
 
@@ -171,6 +174,7 @@ local original_offset = {
 	{name = "F/S Position", 					id = FAST_SLOW_POS, 			x = true, 	y = true},
 	{name = "F/S Scratch Position", 			id = extension.FAST_SLOW_SCRATCH_POS, x = true, y = true},
 	{name = "Random Pattern Position", 			id = extension.RANDOM_PATTERN_POS, x = true, y = true},
+	{name = "Best Record Position", 			id = extension.BEST_RECORD_POS, x = true, y = true},
 	{name = "Target Position", 					id = TARGET_POS, 				x = true, 	y = true},
 	{name = "Target2 Position", 				id = TARGET2_POS, 				x = true, 	y = true},
 	{name = "Score Rate Position", 				id = SCORE_RATE_POS, 			x = true, 	y = true},
@@ -529,6 +533,10 @@ local original_property = {
 	{name = "Random Pattern",							item = {
 		{name = "Off", 									op = extension.RANDOM_PATTERN_OFF},
 		{name = "On (beatoraja 0.9.0+)", 				op = extension.RANDOM_PATTERN_ON}
+	}},
+	{name = "Best Record",								item = {
+		{name = "Off", 									op = extension.BEST_RECORD_OFF},
+		{name = "On (beatoraja 0.9.0+)", 				op = extension.BEST_RECORD_ON}
 	}}
 }
 
@@ -1100,6 +1108,47 @@ function extension.addRandomPattern(skin, info_x)
 				{x = left + cell * (column - 1) + cell / 2, y = 148, w = cell, h = 28, r = color[1], g = color[2], b = color[3]}
 			}})
 		end
+	end
+end
+
+-- Shows the saved record of the chart (the current play is not included).
+-- The functions do not exist before 0.9.0, and return nil until the score is loaded or if there is no value.
+function extension.addBestRecord(skin, info_x)
+	if skin_config.option["Best Record"] ~= extension.BEST_RECORD_ON or not main_state.clear_best then return end
+
+	local lamps = {		-- ClearType 0-10
+		[0] = {"NO PLAY", 128, 128, 128}, {"FAILED", 200, 60, 60}, {"A-EASY", 200, 120, 255}, {"L-A-EASY", 255, 130, 220}, {"EASY", 100, 230, 100},
+		{"NORMAL", 80, 180, 255}, {"HARD", 255, 80, 80}, {"EX-HARD", 255, 220, 50}, {"FULLCOMBO", 80, 255, 240}, {"PERFECT", 150, 255, 150}, {"MAX", 255, 255, 255}
+	}
+	local width = 116
+	local function add(column, id, label, get, text, color, is_shown)
+		local center = info_x + 18 + width * (column - 1) + width / 2
+		append_all(skin.text, {
+			{id = id .. "-label", font = 2, size = 15, align = 1, constantText = label},
+			{id = id, font = 2, size = 24, align = 1, overflow = 1, value = text}
+		})
+		local function draw() return is_shown(get()) end
+		append_all(skin.destination, {
+			{id = id .. "-label", offset = extension.BEST_RECORD_POS, draw = draw, dst = {{x = center, y = 247, w = width - 6, h = 15}}},
+			{id = id, offset = extension.BEST_RECORD_POS, draw = draw, dst = {{x = center, y = 222, w = width - 6, h = 24, r = color[1], g = color[2], b = color[3]}}}
+		})
+	end
+
+	for clear = 0, 10 do
+		local lamp = lamps[clear]
+		add(1, "best-lamp-" .. clear, "BEST LAMP", main_state.clear_best, function() return lamp[1] end, {lamp[2], lamp[3], lamp[4]}, function(v) return v == clear end)
+	end
+	for i, v in ipairs({
+		{"best-bp", "MIN BP", main_state.minbp_best},
+		{"best-combo", "MAX COMBO", main_state.maxcombo_best},
+		{"best-play", "PLAY", main_state.playcount},
+		{"best-clear", "CLEAR", main_state.clearcount}
+	}) do
+		local get = v[3]
+		add(i + 1, v[1], v[2], get, function()
+			local n = get()
+			return n and string.format("%d", n) or ""
+		end, {255, 255, 255}, function(n) return n ~= nil end)
 	end
 end
 
@@ -2567,6 +2616,7 @@ local function main()
 	end
 	table.insert(skin.destination, {id = "lane-op-tx", dst = {{x = GEOMETRY.INFO_POS + 407, y = 184, w = 146, h = 19}}})
 	extension.addRandomPattern(skin, GEOMETRY.INFO_POS)
+	extension.addBestRecord(skin, GEOMETRY.INFO_POS)
 
 	-- Hi-Speed type
 	if isHiSpeedRelative() then
