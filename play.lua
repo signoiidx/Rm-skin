@@ -549,6 +549,30 @@ local function createTable(original_table, exclude_names, category_name)
     return t, c
 end
 
+-- Additions for beatoraja 0.9.0+
+-- Keep them in this one table: luaj counts file-level locals toward the limit of 200 local variables in main(), and there is no room left.
+local extension = {}
+
+-- Numeric options. Older versions ignore them.
+extension.FAST_SLOW_THRESHOLD = "Fast/Slow Threshold : Custom Value (ms, +/- from Default)"
+
+function extension.createNumber(property, option_category)
+	local category = "Number1"
+	-- Show the number right below "Fast/Slow Threshold"
+	for _, v in ipairs(property) do
+		if v.name == "Fast/Slow Threshold" then
+			for i, item in ipairs(option_category.item) do
+				if item == v.category then
+					table.insert(option_category.item, i + 1, category)
+					break
+				end
+			end
+			break
+		end
+	end
+	return {{category = category, name = extension.FAST_SLOW_THRESHOLD, min = -25, max = 25, def = -3}}
+end
+
 local function processHeader(type)
 	do
 		local exclude_names = 	{}
@@ -884,6 +908,10 @@ local function processHeader(type)
 			h.offset, c.offset = createTable(original_offset, exclude_names, "Offset")
 
 		end
+
+		-- 4 : number -> Option
+		h.number = extension.createNumber(h.property, c.property)
+
 		return h, c
 	end
 end
@@ -908,6 +936,7 @@ local header = {
 	property = 	nil,
 	filepath = 	nil,
 	offset = 	nil,
+	number = 	nil,
 	category = 	nil,
 	process = 	processHeader
 }
@@ -1379,7 +1408,12 @@ local function main()
 	end
 
 	if not isFastSlowThresholdDef() then
-		do
+		local threshold_delta = skin_config.number and skin_config.number[extension.FAST_SLOW_THRESHOLD]
+		if threshold_delta then
+			-- beatoraja 0.9.0+ : value from the skin setting screen
+			FS_THRESHOLD = math.max(FS_THRESHOLD + threshold_delta, 0)
+		else
+			-- older versions : value from CUSTOMIZE.lua
 			local lua_path = skin_config.get_path("customize/CUSTOMIZE.lua")
 			local status, result = pcall(function()
 				return dofile(lua_path).load("CUSTOM_FAST_SLOW_THRESHOLD")

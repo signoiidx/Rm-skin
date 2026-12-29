@@ -6,6 +6,7 @@ local h, c = 			t.processHeader(t.header.type)
 t.header.property = 	h.property
 t.header.filepath = 	h.filepath
 t.header.offset = 		h.offset
+t.header.number = 		h.number
 t.header.category = 	c
 
 if skin_config then

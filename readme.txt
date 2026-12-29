@@ -448,6 +448,7 @@ Update History
 
 12292026
 
+	- Added a numeric option for the "Custom" Fast/Slow threshold (beatoraja 0.9.0 or later)
 	- Fixed default file names of "Temeplate_9key : White-Notes" and "Type A_B : Judge & Combo Number"
 	- Update readme.txt
 
